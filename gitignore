@@ -1,0 +1,36 @@
+# Fichiers de configuration IDE
+.idea/
+
+# Fichiers de configuration CMake
+CMakeLists.txt.user
+CMakeLists.txt.cache
+CMakeLists.txt.mk
+cmake-build-*/
+
+# Dossiers de compilation générés
+build/
+bin/
+obj/
+out/
+Debug/
+Release/
+
+# Fichiers temporaires
+*.log
+*.tmp
+
+# Fichiers générés par le compilateur
+*.o
+*.obj
+*.so
+*.a
+*.out
+*.exe
+
+# Fichiers de l'éditeur (si vous utilisez un éditeur de texte avec CLion)
+*~ # Fichiers de sauvegarde Vim
+*.swp # Fichiers temporaires Vim
+
+# Fichiers de cache
+.cache/
+.idea/
