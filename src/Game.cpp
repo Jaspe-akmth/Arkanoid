@@ -68,19 +68,31 @@ void Game::handleEvents() {
             switch (ev.keyboard.keycode) {
                 case ALLEGRO_KEY_A:
                 case ALLEGRO_KEY_Q:
-                    paddle.moveLeft(); break;
+                    leftPressed = true; break;
                 case ALLEGRO_KEY_D:
                 case ALLEGRO_KEY_P:
-                    paddle.moveRight(); break;
+                    rightPressed = true; break;
                 case ALLEGRO_KEY_ESCAPE:
                     running = false; break;
-                default: break;
+            }
+        } else if (ev.type == ALLEGRO_EVENT_KEY_UP) {
+            switch (ev.keyboard.keycode) {
+                case ALLEGRO_KEY_A:
+                case ALLEGRO_KEY_Q:
+                    leftPressed = false; break;
+                case ALLEGRO_KEY_D:
+                case ALLEGRO_KEY_P:
+                    rightPressed = false; break;
             }
         }
+
     }
 }
 
 void Game::update() {
+    if (leftPressed) paddle.moveLeft();
+    if (rightPressed) paddle.moveRight();
+
     paddle.update();
     ball.update();
     checkCollisions();

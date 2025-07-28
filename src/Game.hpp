@@ -34,6 +34,10 @@ private:
     int score;
     int lives;
 
+    bool leftPressed = false;
+    bool rightPressed = false;
+
+
     Paddle paddle;
     Ball ball;
     Level level;
