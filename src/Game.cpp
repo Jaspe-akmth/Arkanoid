@@ -5,11 +5,14 @@
 #include <allegro5/allegro_font.h>
 #include <iostream>
 #include <cmath>
+#include <fstream>
+
 
 
 Game::Game()
         : display(nullptr), eventQueue(nullptr), timer(nullptr),
-          font(nullptr), running(false), redraw(false), score(0), lives(3) {}
+          font(nullptr), running(false), redraw(false),
+          score(0), lives(3), levelNumber(1) {}  // ✅ Ici
 
 bool Game::init() {
     if (!al_init()) return false;
@@ -36,9 +39,12 @@ bool Game::init() {
     al_register_event_source(eventQueue, al_get_display_event_source(display));
     al_register_event_source(eventQueue, al_get_timer_event_source(timer));
 
+    loadBestScore();
+    level.reset(levelNumber);  // ← affichera bon style dès le début
     running = true;
     al_start_timer(timer);
     return true;
+
 }
 
 void Game::run() {
@@ -80,17 +86,26 @@ void Game::handleEvents() {
                     running = false;
                     break;
                 case ALLEGRO_KEY_N:
-                    level.reset();
-                    ball.reset();
-                    score = 0;
-                    levelNumber++; // 🔁 Avancer d’un niveau
+                    if (levelNumber < 5) {
+                        levelNumber++;
+                        level.reset(levelNumber);
+                        ball.reset();
+                        score = 0;
+                    }
                     break;
 
                 case ALLEGRO_KEY_B:
-                    level.reset();
-                    ball.reset();
-                    score = 0;
-                    if (levelNumber > 1) levelNumber--; // 🔁 Reculer (sans descendre sous 1)
+                    if (levelNumber > 1) {
+                        levelNumber--;
+                        level.reset(levelNumber);
+                        ball.reset();
+                        score = 0;
+                    }
+                    break;
+
+                case ALLEGRO_KEY_R:
+                    bestScore = 0;
+                    saveBestScore();
                     break;
 
 
@@ -143,6 +158,8 @@ void Game::render() {
     level.draw();
 
     // Affichage score et vies
+    al_draw_textf(font, al_map_rgb(255, 255, 0), SCREEN_WIDTH / 2, 40, ALLEGRO_ALIGN_CENTER, "Best: %d", bestScore);
+
     al_draw_textf(font, al_map_rgb(255, 255, 255), 10, 10, 0, "Score: %d", score);
     al_draw_textf(font, al_map_rgb(255, 255, 255), SCREEN_WIDTH - 120, 10, 0, "Vies: %d", lives);
     al_draw_textf(font, al_map_rgb(255, 255, 255), SCREEN_WIDTH / 2, 10, ALLEGRO_ALIGN_CENTER, "Niveau: %d", levelNumber);
@@ -190,12 +207,29 @@ void Game::checkCollisions() {
         if (bx2 + BALL_SIZE > rx && bx2 < rx + rw &&
             by2 + BALL_SIZE > ry && by2 < ry + rh) {
             brick.destroy();
-            score++;
+            score += pointsForColor(brick.getColor());
             ball.bounceVertical();
+
             break;
         }
     }
 }
+
+int Game::pointsForColor(BrickColor color) {
+    switch (color) {
+        case BrickColor::DEFAULT:   return 1;
+        case BrickColor::WHITE:   return 50;
+        case BrickColor::ORANGE:  return 60;
+        case BrickColor::CYAN:    return 70;
+        case BrickColor::GREEN:   return 80;
+        case BrickColor::RED:     return 90;
+        case BrickColor::BLUE:    return 100;
+        case BrickColor::MAGENTA: return 110;
+        case BrickColor::YELLOW:  return 120;
+    }
+    return 0;
+}
+
 
 void Game::gameOver(bool won) {
     al_clear_to_color(al_map_rgb(0, 0, 0));
@@ -211,8 +245,28 @@ void Game::gameOver(bool won) {
             break;
     }
 
+    if (score > bestScore) {
+        bestScore = score;
+        saveBestScore();
+    }
+
     score = 0;
     lives = 3;
     ball.reset();
-    level = Level(); // recharger les briques
+    levelNumber = 1;
+    level.reset(levelNumber);
+
 }
+
+
+void Game::loadBestScore() {
+    std::ifstream in("best_score.txt");
+    if (in) in >> bestScore;
+}
+
+void Game::saveBestScore() {
+    std::ofstream out("best_score.txt");
+    if (out) out << bestScore;
+}
+
+

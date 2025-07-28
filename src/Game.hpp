@@ -24,6 +24,12 @@ private:
     void resetLevel();
     void gameOver(bool won);
 
+    int bestScore = 0;
+    void loadBestScore();
+    void saveBestScore();
+    int pointsForColor(BrickColor color);
+
+
     ALLEGRO_DISPLAY* display;
     ALLEGRO_EVENT_QUEUE* eventQueue;
     ALLEGRO_TIMER* timer;

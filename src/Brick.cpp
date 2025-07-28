@@ -1,14 +1,27 @@
 #include "Brick.hpp"
 #include "utils.hpp"
 
-Brick::Brick(float xPos, float yPos)
-        : x(xPos), y(yPos), alive(true) {}
+Brick::Brick(float xPos, float yPos, BrickColor c)
+        : x(xPos), y(yPos), color(c), alive(true) {}
 
 void Brick::draw() const {
-    if (alive) {
-        al_draw_filled_rectangle(x, y, x + BRICK_WIDTH, y + BRICK_HEIGHT, al_map_rgb(100, 200, 255));
-        al_draw_rectangle(x, y, x + BRICK_WIDTH, y + BRICK_HEIGHT, al_map_rgb(0, 0, 0), 1);
+    if (!alive) return;
+
+    ALLEGRO_COLOR col;
+    switch (color) {
+        case BrickColor::DEFAULT:   col = al_map_rgb(100, 200, 251); break; // bleu visuel pour niveau 1
+        case BrickColor::WHITE:   col = al_map_rgb(255, 255, 255); break;
+        case BrickColor::ORANGE:  col = al_map_rgb(255, 165, 0);   break;
+        case BrickColor::CYAN:    col = al_map_rgb(0, 255, 255);   break;
+        case BrickColor::GREEN:   col = al_map_rgb(0, 255, 0);     break;
+        case BrickColor::RED:     col = al_map_rgb(255, 0, 0);     break;
+        case BrickColor::BLUE:    col = al_map_rgb(0, 0, 255);     break;
+        case BrickColor::MAGENTA: col = al_map_rgb(255, 0, 255);   break;
+        case BrickColor::YELLOW:  col = al_map_rgb(255, 255, 0);   break;
     }
+
+    al_draw_filled_rectangle(x, y, x + BRICK_WIDTH, y + BRICK_HEIGHT, col);
+    al_draw_rectangle(x, y, x + BRICK_WIDTH, y + BRICK_HEIGHT, al_map_rgb(0, 0, 0), 1);
 }
 
 bool Brick::isAlive() const { return alive; }
@@ -18,3 +31,5 @@ float Brick::getX() const { return x; }
 float Brick::getY() const { return y; }
 float Brick::getWidth() const { return BRICK_WIDTH; }
 float Brick::getHeight() const { return BRICK_HEIGHT; }
+
+BrickColor Brick::getColor() const { return color; }

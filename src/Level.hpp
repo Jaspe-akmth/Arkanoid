@@ -10,7 +10,7 @@ public:
     void draw() const;
     std::vector<Brick>& getBricks();
     bool isCleared() const;
-    void reset();
+    void reset(int levelNumber = 1);
 
 
 private:
