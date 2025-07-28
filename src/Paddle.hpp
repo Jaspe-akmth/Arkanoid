@@ -6,6 +6,7 @@
 class Paddle {
 public:
     Paddle();
+    void moveTo(float mouseX);
     void moveLeft();
     void moveRight();
     void update();

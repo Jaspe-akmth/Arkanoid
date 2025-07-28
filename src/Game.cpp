@@ -14,6 +14,7 @@ Game::Game()
 bool Game::init() {
     if (!al_init()) return false;
     if (!al_install_keyboard()) return false;
+    if (!al_install_mouse()) return false;
     if (!al_init_primitives_addon()) return false;
     if (!al_init_font_addon()) return false;
     if (!al_init_ttf_addon()) return false;
@@ -31,6 +32,7 @@ bool Game::init() {
     eventQueue = al_create_event_queue();
 
     al_register_event_source(eventQueue, al_get_keyboard_event_source());
+    al_register_event_source(eventQueue, al_get_mouse_event_source());  // <- ici
     al_register_event_source(eventQueue, al_get_display_event_source(display));
     al_register_event_source(eventQueue, al_get_timer_event_source(timer));
 
@@ -105,6 +107,10 @@ void Game::handleEvents() {
                     break;
             }
         }
+        else if (ev.type == ALLEGRO_EVENT_MOUSE_AXES) {
+            paddle.moveTo(ev.mouse.x);
+        }
+
     }
 }
 

@@ -6,6 +6,14 @@ Paddle::Paddle() {
     y = SCREEN_HEIGHT - 40;
 }
 
+void Paddle::moveTo(float mouseX) {
+    x = mouseX - PADDLE_WIDTH / 2;
+    if (x < 0) x = 0;
+    if (x + PADDLE_WIDTH > SCREEN_WIDTH)
+        x = SCREEN_WIDTH - PADDLE_WIDTH;
+}
+
+
 void Paddle::moveLeft() {
     x -= PADDLE_SPEED;
     if (x < 0) x = 0;
