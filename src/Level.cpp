@@ -11,6 +11,18 @@ Level::Level() {
     }
 }
 
+void Level::reset() {
+    bricks.clear();
+    for (int row = 0; row < BRICK_ROWS; ++row) {
+        for (int col = 0; col < BRICK_COLS; ++col) {
+            float x = col * BRICK_WIDTH;
+            float y = row * BRICK_HEIGHT + 50;
+            bricks.emplace_back(x, y);
+        }
+    }
+}
+
+
 void Level::draw() const {
     for (const auto& brick : bricks)
         brick.draw();

@@ -68,24 +68,43 @@ void Game::handleEvents() {
             switch (ev.keyboard.keycode) {
                 case ALLEGRO_KEY_A:
                 case ALLEGRO_KEY_Q:
-                    leftPressed = true; break;
+                    leftPressed = true;
+                    break;
                 case ALLEGRO_KEY_D:
                 case ALLEGRO_KEY_P:
-                    rightPressed = true; break;
+                    rightPressed = true;
+                    break;
                 case ALLEGRO_KEY_ESCAPE:
-                    running = false; break;
+                    running = false;
+                    break;
+                case ALLEGRO_KEY_N:
+                    level.reset();
+                    ball.reset();
+                    score = 0;
+                    levelNumber++; // 🔁 Avancer d’un niveau
+                    break;
+
+                case ALLEGRO_KEY_B:
+                    level.reset();
+                    ball.reset();
+                    score = 0;
+                    if (levelNumber > 1) levelNumber--; // 🔁 Reculer (sans descendre sous 1)
+                    break;
+
+
             }
         } else if (ev.type == ALLEGRO_EVENT_KEY_UP) {
             switch (ev.keyboard.keycode) {
                 case ALLEGRO_KEY_A:
                 case ALLEGRO_KEY_Q:
-                    leftPressed = false; break;
+                    leftPressed = false;
+                    break;
                 case ALLEGRO_KEY_D:
                 case ALLEGRO_KEY_P:
-                    rightPressed = false; break;
+                    rightPressed = false;
+                    break;
             }
         }
-
     }
 }
 
@@ -120,6 +139,7 @@ void Game::render() {
     // Affichage score et vies
     al_draw_textf(font, al_map_rgb(255, 255, 255), 10, 10, 0, "Score: %d", score);
     al_draw_textf(font, al_map_rgb(255, 255, 255), SCREEN_WIDTH - 120, 10, 0, "Vies: %d", lives);
+    al_draw_textf(font, al_map_rgb(255, 255, 255), SCREEN_WIDTH / 2, 10, ALLEGRO_ALIGN_CENTER, "Niveau: %d", levelNumber);
 
     al_flip_display();
 }

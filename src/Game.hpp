@@ -36,6 +36,8 @@ private:
 
     bool leftPressed = false;
     bool rightPressed = false;
+    int levelNumber = 1;
+
 
 
     Paddle paddle;

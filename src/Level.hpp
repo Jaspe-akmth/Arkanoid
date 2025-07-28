@@ -10,6 +10,8 @@ public:
     void draw() const;
     std::vector<Brick>& getBricks();
     bool isCleared() const;
+    void reset();
+
 
 private:
     std::vector<Brick> bricks;
