@@ -134,12 +134,21 @@ void Game::checkCollisions() {
     float ph = paddle.getHeight();
 
     if (bx + BALL_SIZE > px && bx < px + pw && by + BALL_SIZE > py && by < py + ph) {
-        float x = bx - px;
+        float x = bx - px;  // distance entre le bord gauche de la raquette et la balle
         float alpha = 30 + 120 * (1.0f - x / pw); // en degrés
         float rad = alpha * ALLEGRO_PI / 180.0;
-        ball.setDX(BALL_SPEED * cos(rad));
-        ball.setDY(-BALL_SPEED * sin(rad));
+
+        float dx = cos(rad);
+        float dy = -sin(rad);
+
+        float norm = sqrt(dx * dx + dy * dy);
+        dx /= norm;
+        dy /= norm;
+
+        ball.setDX(dx * BALL_SPEED);
+        ball.setDY(dy * BALL_SPEED);
     }
+
 
     // collision balle / briques
     for (Brick& brick : level.getBricks()) {
