@@ -91,8 +91,10 @@ void Game::handleEvents() {
                         level.reset(levelNumber);
                         ball.reset();
                         score = 0;
+                        lives = 3;  // ✅ Réinitialisation des vies
                     }
                     break;
+
 
                 case ALLEGRO_KEY_B:
                     if (levelNumber > 1) {
@@ -100,8 +102,10 @@ void Game::handleEvents() {
                         level.reset(levelNumber);
                         ball.reset();
                         score = 0;
+                        lives = 3;  // ✅ Réinitialisation des vies
                     }
                     break;
+
 
                 case ALLEGRO_KEY_R:
                     bestScore = 0;
