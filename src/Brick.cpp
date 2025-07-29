@@ -1,10 +1,14 @@
 #include "Brick.hpp"
 #include "utils.hpp"
+#include <allegro5/allegro_font.h>
+#include <allegro5/allegro_ttf.h>
+#include <cctype>  // pour toupper()
+
 
 Brick::Brick(float xPos, float yPos, BrickColor c)
-        : x(xPos), y(yPos), color(c), alive(true) {}
+        : x(xPos), y(yPos), alive(true), color(c), bonus('\0') {}
 
-void Brick::draw() const {
+void Brick::draw(ALLEGRO_FONT* bonusFont) const {
     if (!alive) return;
 
     ALLEGRO_COLOR col;
@@ -22,6 +26,14 @@ void Brick::draw() const {
 
     al_draw_filled_rectangle(x, y, x + BRICK_WIDTH, y + BRICK_HEIGHT, col);
     al_draw_rectangle(x, y, x + BRICK_WIDTH, y + BRICK_HEIGHT, al_map_rgb(0, 0, 0), 1);
+
+    if (bonus != '\0' && bonusFont) {
+        al_draw_textf(bonusFont, al_map_rgb(255, 255, 255),
+                      x + BRICK_WIDTH / 2, y + BRICK_HEIGHT / 2 - 6,  // vertical recentrage
+                      ALLEGRO_ALIGN_CENTER, "%c", toupper(bonus));  // majuscule visible
+    }
+
+
 }
 
 bool Brick::isAlive() const { return alive; }
@@ -33,3 +45,5 @@ float Brick::getWidth() const { return BRICK_WIDTH; }
 float Brick::getHeight() const { return BRICK_HEIGHT; }
 
 BrickColor Brick::getColor() const { return color; }
+char Brick::getBonus() const { return bonus; }
+void Brick::setBonus(char b) { bonus = b; }

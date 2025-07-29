@@ -52,15 +52,28 @@ void Level::reset(int levelNumber) {
                 // Niveau 3 : lignes par couleur
             else if (levelNumber == 3) {
                 BrickColor c = static_cast<BrickColor>(row % 8);
-                bricks.emplace_back(x, y, c);
+                Brick brick(x, y, c);
+                if (row == BRICK_ROWS - 1 && col == BRICK_COLS / 2) {
+                    brick.setBonus('l');
+                }
+
+                bricks.push_back(brick);
             }
+
 
                 // Niveau 4 : blocs au centre
             else if (levelNumber == 4) {
                 if (row >= 2 && row <= 5 && col >= 3 && col <= 10) {
                     BrickColor c = static_cast<BrickColor>((col + row) % 8);
-                    bricks.emplace_back(x, y, c);
+                    Brick brick(x, y, c);
+
+                    if (row == 5 && col == 6) {  // centre bas du bloc
+                        brick.setBonus('a');
+                    }
+
+                    bricks.push_back(brick);
                 }
+
             }
 
                 // Niveau 5 : lignes inversées
@@ -75,11 +88,12 @@ void Level::reset(int levelNumber) {
 
 
 
-
-void Level::draw() const {
+void Level::draw(ALLEGRO_FONT* bonusFont) const {
     for (const auto& brick : bricks)
-        brick.draw();
+        brick.draw(bonusFont);
 }
+
+
 
 std::vector<Brick>& Level::getBricks() {
     return bricks;

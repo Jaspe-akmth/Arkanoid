@@ -6,8 +6,13 @@
 #include <iostream>
 #include <cmath>
 #include <fstream>
+#include "Game.hpp"
+#include <algorithm>
 
 
+std::vector<Bonus> bonuses;
+bool laserActive = false;
+std::vector<Laser> lasers;
 
 Game::Game()
         : display(nullptr), eventQueue(nullptr), timer(nullptr),
@@ -24,6 +29,13 @@ bool Game::init() {
 
     display = al_create_display(SCREEN_WIDTH, SCREEN_HEIGHT);
     if (!display) return false;
+
+    bonusFont = al_load_ttf_font("arial.ttf", 12, 0);
+    if (!bonusFont) {
+        std::cerr << "Erreur : police bonus manquante\n";
+        return false;
+    }
+
 
     font = al_load_ttf_font("arial.ttf", 24, 0);
     if (!font) {
@@ -42,6 +54,8 @@ bool Game::init() {
     loadBestScore();
     level.reset(levelNumber);  // ← affichera bon style dès le début
     running = true;
+    redraw = true;
+
     al_start_timer(timer);
     return true;
 
@@ -63,6 +77,8 @@ void Game::shutdown() {
     if (timer) al_destroy_timer(timer);
     if (eventQueue) al_destroy_event_queue(eventQueue);
     if (display) al_destroy_display(display);
+    if (bonusFont) al_destroy_font(bonusFont);
+
 }
 
 void Game::handleEvents() {
@@ -112,6 +128,19 @@ void Game::handleEvents() {
                     saveBestScore();
                     break;
 
+                case ALLEGRO_KEY_SPACE:
+                    if (laserActive) {
+                        double now = al_get_time();
+                        if (now - lastLaserTime >= laserCooldown) {
+                            float lx = paddle.getX() + paddle.getWidth() / 2;
+                            float ly = paddle.getY();
+                            lasers.emplace_back(lx, ly);
+                            lastLaserTime = now;
+                        }
+                    }
+                    break;
+
+
 
             }
         } else if (ev.type == ALLEGRO_EVENT_KEY_UP) {
@@ -138,8 +167,69 @@ void Game::update() {
     if (rightPressed) paddle.moveRight();
 
     paddle.update();
+
+    for (Laser& laser : lasers) {
+        if (laser.active) laser.update();
+    }
+
+    for (Laser& laser : lasers) {
+        if (!laser.active) continue;
+
+        for (Brick& brick : level.getBricks()) {
+            if (!brick.isAlive()) continue;
+
+            if (brick.getColor() == BrickColor::WHITE) continue; // dorée (si tu les ajoutes)
+
+            float rx = brick.getX();
+            float ry = brick.getY();
+            float rw = brick.getWidth();
+            float rh = brick.getHeight();
+
+            if (laser.x >= rx && laser.x <= rx + rw &&
+                laser.y >= ry && laser.y <= ry + rh) {
+                brick.destroy();
+                score += pointsForColor(brick.getColor());
+                laser.active = false;
+                break;
+            }
+        }
+    }
+
+
     ball.update();
     checkCollisions();
+
+    for (Bonus& b : bonuses) {
+        if (!b.active) continue;
+        b.update();
+
+        float bonusRadius = 10.0f;
+        float bonusLeft = b.x - bonusRadius;
+        float bonusRight = b.x + bonusRadius;
+        float bonusTop = b.y - bonusRadius;
+        float bonusBottom = b.y + bonusRadius;
+
+        float paddleLeft = paddle.getX();
+        float paddleRight = paddle.getX() + paddle.getWidth();
+        float paddleTop = paddle.getY();
+        float paddleBottom = paddle.getY() + paddle.getHeight();
+
+        bool caught = bonusRight >= paddleLeft && bonusLeft <= paddleRight &&
+                      bonusBottom >= paddleTop && bonusTop <= paddleBottom;
+
+        if (caught) {
+
+            if (b.type == 'l') {
+                laserActive = true;
+            } else if (b.type == 'a') {
+                paddle.setWidth(paddle.getWidth() * 1.5f);
+            }
+
+            b.active = false;
+        }
+    }
+
+
 
     if (ball.getY() > SCREEN_HEIGHT) {
         lives--;
@@ -149,25 +239,50 @@ void Game::update() {
             ball.reset();
     }
 
+    lasers.erase(std::remove_if(lasers.begin(), lasers.end(),
+                                [](const Laser& l) { return !l.active; }),
+                 lasers.end());
+
+
+
     if (level.isCleared()) {
         gameOver(true);
     }
+
+
 }
 
 void Game::render() {
-    al_clear_to_color(al_map_rgb(0, 0, 0));
+
+
+    al_clear_to_color(al_map_rgb(0, 0, 0));  // <-- AJOUTE CECI tout en haut
+
+
 
     paddle.draw();
     ball.draw();
-    level.draw();
+    for (const Bonus& b : bonuses) {
+        if (b.active) b.draw(bonusFont);
+    }
+
+
+    for (const Laser& laser : lasers) {
+        if (laser.active) laser.draw();
+    }
+
+
+    level.draw(bonusFont);
+
 
     // Affichage score et vies
-    al_draw_textf(font, al_map_rgb(255, 255, 0), SCREEN_WIDTH / 2, 40, ALLEGRO_ALIGN_CENTER, "Best: %d", bestScore);
+    if (font) {
+        al_draw_textf(font, al_map_rgb(255, 255, 0), SCREEN_WIDTH / 2, 40, ALLEGRO_ALIGN_CENTER, "Best: %d", bestScore);
 
-    al_draw_textf(font, al_map_rgb(255, 255, 255), 10, 10, 0, "Score: %d", score);
-    al_draw_textf(font, al_map_rgb(255, 255, 255), SCREEN_WIDTH - 120, 10, 0, "Vies: %d", lives);
-    al_draw_textf(font, al_map_rgb(255, 255, 255), SCREEN_WIDTH / 2, 10, ALLEGRO_ALIGN_CENTER, "Niveau: %d", levelNumber);
-
+        al_draw_textf(font, al_map_rgb(255, 255, 255), 10, 10, 0, "Score: %d", score);
+        al_draw_textf(font, al_map_rgb(255, 255, 255), SCREEN_WIDTH - 120, 10, 0, "Vies: %d", lives);
+        al_draw_textf(font, al_map_rgb(255, 255, 255), SCREEN_WIDTH / 2, 10, ALLEGRO_ALIGN_CENTER, "Niveau: %d",
+                      levelNumber);
+    }
     al_flip_display();
 }
 
@@ -214,6 +329,10 @@ void Game::checkCollisions() {
             score += pointsForColor(brick.getColor());
             ball.bounceVertical();
 
+            if (brick.getBonus() != '\0') {
+                bonuses.emplace_back(brick.getX() + brick.getWidth()/2, brick.getY() + brick.getHeight(), brick.getBonus());
+            }
+
             break;
         }
     }
@@ -238,8 +357,10 @@ int Game::pointsForColor(BrickColor color) {
 void Game::gameOver(bool won) {
     al_clear_to_color(al_map_rgb(0, 0, 0));
     const char* msg = won ? "VICTOIRE !" : "GAME OVER";
+    if (font) {
     al_draw_textf(font, al_map_rgb(255, 255, 255), SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2, ALLEGRO_ALIGN_CENTER, "%s\nScore: %d", msg, score);
     al_draw_text(font, al_map_rgb(255, 255, 255), SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 + 40, ALLEGRO_ALIGN_CENTER, "Appuyez sur une touche...");
+    }
     al_flip_display();
 
     ALLEGRO_EVENT ev;

@@ -19,6 +19,7 @@ public:
 private:
     float x, y;
     float dx, dy;
+
 };
 
 #endif

@@ -15,9 +15,16 @@ public:
     float getY() const;
     float getWidth() const;
     float getHeight() const;
+    void setWidth(float w);
+    void resetWidth();  // facultatif
+    constexpr static float DEFAULT_PADDLE_WIDTH = 80.0f;
+    constexpr static float MAX_PADDLE_WIDTH = 250.0f;
+
+
 
 private:
     float x, y;
+    float width;
 };
 
 #endif

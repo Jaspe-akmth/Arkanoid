@@ -8,6 +8,16 @@
 #include "Ball.hpp"
 #include "Brick.hpp"
 #include "Level.hpp"
+#include "Bonus.hpp"
+#include <vector>
+#include "Laser.hpp"
+
+
+extern std::vector<Bonus> bonuses;
+extern bool laserActive;
+extern std::vector<Laser> lasers;
+
+
 
 class Game {
 public:
@@ -34,11 +44,17 @@ private:
     ALLEGRO_EVENT_QUEUE* eventQueue;
     ALLEGRO_TIMER* timer;
     ALLEGRO_FONT* font;
+    ALLEGRO_FONT* bonusFont = nullptr;
+
 
     bool running;
     bool redraw;
     int score;
     int lives;
+
+    double lastLaserTime = 0;
+    const double laserCooldown = 0.3; // 300 ms entre tirs
+
 
     bool leftPressed = false;
     bool rightPressed = false;

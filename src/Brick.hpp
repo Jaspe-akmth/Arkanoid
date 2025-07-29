@@ -2,6 +2,8 @@
 #define BRICK_HPP
 
 #include <allegro5/allegro_primitives.h>
+#include <allegro5/allegro_font.h>  // assure-toi que cette ligne est bien présente en haut du fichier
+
 
 // 🎨 Couleurs possibles des briques
 enum class BrickColor {
@@ -11,7 +13,7 @@ enum class BrickColor {
 class Brick {
 public:
     Brick(float x, float y, BrickColor color = BrickColor::DEFAULT);
-    void draw() const;
+    void draw(ALLEGRO_FONT* bonusFont = nullptr) const;
     bool isAlive() const;
     void destroy();
     float getX() const;
@@ -19,11 +21,16 @@ public:
     float getWidth() const;
     float getHeight() const;
     BrickColor getColor() const;
+    char getBonus() const;
+    void setBonus(char b);
+
 
 private:
     float x, y;
     bool alive;
     BrickColor color;
+    char bonus;
+
 };
 
 #endif
