@@ -293,7 +293,7 @@ void Game::render() {
 }
 
 void Game::checkCollisions() {
-    // collision balle / raquette
+    // 🎾 Collision balle / raquette
     float bx = ball.getX();
     float by = ball.getY();
     float px = paddle.getX();
@@ -301,9 +301,11 @@ void Game::checkCollisions() {
     float pw = paddle.getWidth();
     float ph = paddle.getHeight();
 
-    if (bx + BALL_SIZE > px && bx < px + pw && by + BALL_SIZE > py && by < py + ph) {
-        float x = bx - px;  // distance entre le bord gauche de la raquette et la balle
-        float alpha = 30 + 120 * (1.0f - x / pw); // en degrés
+    if (bx + BALL_SIZE > px && bx < px + pw &&
+        by + BALL_SIZE > py && by < py + ph) {
+
+        float x = bx - px;  // distance entre bord gauche et la balle
+        float alpha = 30 + 120 * (1.0f - x / pw);
         float rad = alpha * ALLEGRO_PI / 180.0;
 
         float dx = cos(rad);
@@ -317,8 +319,7 @@ void Game::checkCollisions() {
         ball.setDY(dy * BALL_SPEED);
     }
 
-
-    // collision balle / briques
+    // 🧱 Collision balle / briques
     for (Brick& brick : level.getBricks()) {
         if (!brick.isAlive()) continue;
 
@@ -331,14 +332,23 @@ void Game::checkCollisions() {
 
         if (bx2 + BALL_SIZE > rx && bx2 < rx + rw &&
             by2 + BALL_SIZE > ry && by2 < ry + rh) {
-            brick.destroy();
-            score += pointsForColor(brick.getColor());
-            ball.bounceVertical();
 
-            if (brick.getBonus() != '\0') {
-                bonuses.emplace_back(brick.getX() + brick.getWidth()/2, brick.getY() + brick.getHeight(), brick.getBonus());
+            if (!brick.isIndestructible()) {
+                brick.hit();
+
+                if (!brick.isAlive()) {
+                    score += pointsForColor(brick.getColor());
+
+                    if (brick.getBonus() != '\0') {
+                        bonuses.emplace_back(
+                                brick.getX() + brick.getWidth() / 2,
+                                brick.getY() + brick.getHeight(),
+                                brick.getBonus());
+                    }
+                }
             }
 
+            ball.bounceVertical();
             break;
         }
     }
@@ -355,6 +365,8 @@ int Game::pointsForColor(BrickColor color) {
         case BrickColor::BLUE:    return 100;
         case BrickColor::MAGENTA: return 110;
         case BrickColor::YELLOW:  return 120;
+        case BrickColor::SILVER: return 200;
+        case BrickColor::GOLD: return 0;
     }
     return 0;
 }

@@ -7,7 +7,8 @@
 
 // 🎨 Couleurs possibles des briques
 enum class BrickColor {
-    DEFAULT, WHITE, ORANGE, CYAN, GREEN, RED, BLUE, MAGENTA, YELLOW
+    DEFAULT, WHITE, ORANGE, CYAN, GREEN, RED, BLUE, MAGENTA, YELLOW, SILVER, GOLD
+
 };
 
 class Brick {
@@ -23,6 +24,13 @@ public:
     BrickColor getColor() const;
     char getBonus() const;
     void setBonus(char b);
+    void hit();
+    bool isIndestructible() const;
+    int getHitCount() const;
+    void setHitCount(int count);
+
+
+
 
 
 private:
@@ -30,6 +38,8 @@ private:
     bool alive;
     BrickColor color;
     char bonus;
+    int hitCount = 1;
+
 
 };
 

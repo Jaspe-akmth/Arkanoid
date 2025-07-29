@@ -32,6 +32,30 @@ void Brick::draw(ALLEGRO_FONT* bonusFont) const {
                       x + BRICK_WIDTH / 2, y + BRICK_HEIGHT / 2 - 6,  // vertical recentrage
                       ALLEGRO_ALIGN_CENTER, "%c", toupper(bonus));  // majuscule visible
     }
+    al_draw_filled_rectangle(x, y, x + BRICK_WIDTH, y + BRICK_HEIGHT, col);
+
+    ALLEGRO_COLOR fillColor;
+    switch (color) {
+        case BrickColor::SILVER:
+            fillColor = al_map_rgb(192, 192, 192); // gris clair
+            break;
+        case BrickColor::GOLD:
+            fillColor = al_map_rgb(255, 215, 0);   // doré
+            break;
+        default:
+            fillColor = col; // les autres couleurs restent comme avant
+            break;
+    }
+
+    al_draw_filled_rectangle(x, y, x + BRICK_WIDTH, y + BRICK_HEIGHT, fillColor);
+
+// Contour rouge si brique SILVER touchée une fois
+    if (color == BrickColor::SILVER && hitCount == 1)
+        al_draw_rectangle(x, y, x + BRICK_WIDTH, y + BRICK_HEIGHT, al_map_rgb(255, 0, 0), 2);  // rouge
+    else
+        al_draw_rectangle(x, y, x + BRICK_WIDTH, y + BRICK_HEIGHT, al_map_rgb(0, 0, 0), 1);    // noir
+
+
 
 
 }
@@ -47,3 +71,23 @@ float Brick::getHeight() const { return BRICK_HEIGHT; }
 BrickColor Brick::getColor() const { return color; }
 char Brick::getBonus() const { return bonus; }
 void Brick::setBonus(char b) { bonus = b; }
+
+
+void Brick::hit() {
+    if (color == BrickColor::GOLD) return;  // jamais détruite
+    if (--hitCount <= 0) destroy();
+}
+
+bool Brick::isIndestructible() const {
+    return color == BrickColor::GOLD;
+}
+
+int Brick::getHitCount() const {
+    return hitCount;
+}
+
+void Brick::setHitCount(int count) {
+    hitCount = count;
+}
+
+

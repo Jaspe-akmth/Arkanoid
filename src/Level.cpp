@@ -67,11 +67,22 @@ void Level::reset(int levelNumber) {
 
             }
 
-                // Niveau 5 : lignes inversées
             else if (levelNumber == 5) {
-                BrickColor c = static_cast<BrickColor>((7 - row) % 8);
-                bricks.emplace_back(x, y, c);
+
+
+                if ((row + col) % 2 == 0) {
+                    Brick brick(x, y, BrickColor::SILVER);
+                    brick.setHitCount(2);
+                    bricks.push_back(brick);
+                } else {
+                    Brick brick(x, y, BrickColor::GOLD);
+                    bricks.push_back(brick);
+                }
             }
+
+
+
+
         }
     }
 }
