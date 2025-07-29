@@ -65,6 +65,7 @@ void Level::reset(int levelNumber) {
                     bricks.push_back(brick);
                 }
 
+
             }
 
             else if (levelNumber == 5) {

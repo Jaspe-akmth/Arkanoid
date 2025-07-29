@@ -11,53 +11,37 @@ Brick::Brick(float xPos, float yPos, BrickColor c)
 void Brick::draw(ALLEGRO_FONT* bonusFont) const {
     if (!alive) return;
 
-    ALLEGRO_COLOR col;
-    switch (color) {
-        case BrickColor::DEFAULT:   col = al_map_rgb(100, 200, 251); break; // bleu visuel pour niveau 1
-        case BrickColor::WHITE:   col = al_map_rgb(255, 255, 255); break;
-        case BrickColor::ORANGE:  col = al_map_rgb(255, 165, 0);   break;
-        case BrickColor::CYAN:    col = al_map_rgb(0, 255, 255);   break;
-        case BrickColor::GREEN:   col = al_map_rgb(0, 255, 0);     break;
-        case BrickColor::RED:     col = al_map_rgb(255, 0, 0);     break;
-        case BrickColor::BLUE:    col = al_map_rgb(0, 0, 255);     break;
-        case BrickColor::MAGENTA: col = al_map_rgb(255, 0, 255);   break;
-        case BrickColor::YELLOW:  col = al_map_rgb(255, 255, 0);   break;
-    }
-
-    al_draw_filled_rectangle(x, y, x + BRICK_WIDTH, y + BRICK_HEIGHT, col);
-    al_draw_rectangle(x, y, x + BRICK_WIDTH, y + BRICK_HEIGHT, al_map_rgb(0, 0, 0), 1);
-
-    if (bonus != '\0' && bonusFont) {
-        al_draw_textf(bonusFont, al_map_rgb(255, 255, 255),
-                      x + BRICK_WIDTH / 2, y + BRICK_HEIGHT / 2 - 6,  // vertical recentrage
-                      ALLEGRO_ALIGN_CENTER, "%c", toupper(bonus));  // majuscule visible
-    }
-    al_draw_filled_rectangle(x, y, x + BRICK_WIDTH, y + BRICK_HEIGHT, col);
-
+    // 1. Choisir la couleur de fond
     ALLEGRO_COLOR fillColor;
     switch (color) {
-        case BrickColor::SILVER:
-            fillColor = al_map_rgb(192, 192, 192); // gris clair
-            break;
-        case BrickColor::GOLD:
-            fillColor = al_map_rgb(255, 215, 0);   // doré
-            break;
-        default:
-            fillColor = col; // les autres couleurs restent comme avant
-            break;
+        case BrickColor::SILVER:  fillColor = al_map_rgb(192, 192, 192); break;
+        case BrickColor::GOLD:    fillColor = al_map_rgb(255, 215, 0);   break;
+        case BrickColor::DEFAULT: fillColor = al_map_rgb(100, 200, 251); break;
+        case BrickColor::WHITE:   fillColor = al_map_rgb(255, 255, 255); break;
+        case BrickColor::ORANGE:  fillColor = al_map_rgb(255, 165, 0);   break;
+        case BrickColor::CYAN:    fillColor = al_map_rgb(0, 255, 255);   break;
+        case BrickColor::GREEN:   fillColor = al_map_rgb(0, 255, 0);     break;
+        case BrickColor::RED:     fillColor = al_map_rgb(255, 0, 0);     break;
+        case BrickColor::BLUE:    fillColor = al_map_rgb(0, 0, 255);     break;
+        case BrickColor::MAGENTA: fillColor = al_map_rgb(255, 0, 255);   break;
+        case BrickColor::YELLOW:  fillColor = al_map_rgb(255, 255, 0);   break;
     }
 
+    // 2. Fond
     al_draw_filled_rectangle(x, y, x + BRICK_WIDTH, y + BRICK_HEIGHT, fillColor);
 
-// Contour rouge si brique SILVER touchée une fois
+    // 3. Texte bonus (si présent)
+    if (bonus != '\0' && bonusFont) {
+        al_draw_textf(bonusFont, al_map_rgb(255, 255, 255),
+                      x + BRICK_WIDTH / 2, y + BRICK_HEIGHT / 2 - 6,
+                      ALLEGRO_ALIGN_CENTER, "%c", toupper(bonus));
+    }
+
+    // 4. Contour selon état
     if (color == BrickColor::SILVER && hitCount == 1)
         al_draw_rectangle(x, y, x + BRICK_WIDTH, y + BRICK_HEIGHT, al_map_rgb(255, 0, 0), 2);  // rouge
     else
         al_draw_rectangle(x, y, x + BRICK_WIDTH, y + BRICK_HEIGHT, al_map_rgb(0, 0, 0), 1);    // noir
-
-
-
-
 }
 
 bool Brick::isAlive() const { return alive; }
