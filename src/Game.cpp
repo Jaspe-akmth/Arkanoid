@@ -43,7 +43,7 @@ bool Game::init() {
         return false;
     }
 
-    timer = al_create_timer(1.0 / 60);
+    timer = al_create_timer(1.0 / 120);
     eventQueue = al_create_event_queue();
 
     al_register_event_source(eventQueue, al_get_keyboard_event_source());
@@ -168,17 +168,18 @@ void Game::update() {
 
     paddle.update();
 
+    // 🔁 Mise à jour des lasers
     for (Laser& laser : lasers) {
         if (laser.active) laser.update();
     }
 
+    // 💥 Collision laser / briques
     for (Laser& laser : lasers) {
         if (!laser.active) continue;
 
         for (Brick& brick : level.getBricks()) {
             if (!brick.isAlive()) continue;
-
-            if (brick.getColor() == BrickColor::WHITE) continue; // dorée (si tu les ajoutes)
+            if (brick.getColor() == BrickColor::WHITE) continue;
 
             float rx = brick.getX();
             float ry = brick.getY();
@@ -195,10 +196,19 @@ void Game::update() {
         }
     }
 
+    // 🟡 Capture position balle avant update
+    float oldX = ball.getX();
+    float oldY = ball.getY();
 
     ball.update();
+
+    float newX = ball.getX();
+    float newY = ball.getY();
+
+    // 🧱 Détection classique + bonus
     checkCollisions();
 
+    // 🎁 Gestion des bonus
     for (Bonus& b : bonuses) {
         if (!b.active) continue;
         b.update();
@@ -218,7 +228,6 @@ void Game::update() {
                       bonusBottom >= paddleTop && bonusTop <= paddleBottom;
 
         if (caught) {
-
             if (b.type == 'l') {
                 laserActive = true;
             } else if (b.type == 'a') {
@@ -229,8 +238,7 @@ void Game::update() {
         }
     }
 
-
-
+    // 💥 Balle tombée
     if (ball.getY() > SCREEN_HEIGHT) {
         lives--;
         if (lives <= 0)
@@ -239,17 +247,15 @@ void Game::update() {
             ball.reset();
     }
 
+    // 🧹 Nettoyage des lasers inactifs
     lasers.erase(std::remove_if(lasers.begin(), lasers.end(),
                                 [](const Laser& l) { return !l.active; }),
                  lasers.end());
 
-
-
+    // 🎯 Niveau terminé ?
     if (level.isCleared()) {
         gameOver(true);
     }
-
-
 }
 
 void Game::render() {

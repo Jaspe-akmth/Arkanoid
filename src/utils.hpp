@@ -9,7 +9,7 @@ const int PADDLE_HEIGHT = 20;
 const float PADDLE_SPEED = 6.0f;
 
 const int BALL_SIZE = 10;
-const float BALL_SPEED = 5.0f;
+const float BALL_SPEED = 3.0f;
 
 const int BRICK_ROWS = 8;
 const int BRICK_COLS = 14;

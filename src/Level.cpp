@@ -33,20 +33,11 @@ void Level::reset(int levelNumber) {
 
                 // Niveau 2 : damier bleu/rouge
             else if (levelNumber == 2) {
-                int colorCount = 8;
-                int total = BRICK_ROWS * BRICK_COLS;
-                int colorIndex = 0;
-
-                for (int i = 0; i < total; ++i) {
-                    float x = (i % BRICK_COLS) * BRICK_WIDTH;
-                    float y = (i / BRICK_COLS) * BRICK_HEIGHT + 50;
-
-                    BrickColor color = static_cast<BrickColor>(colorIndex + 1); // +1 to skip DEFAULT
-                    bricks.emplace_back(x, y, color);
-
-                    colorIndex = (colorIndex + 1) % colorCount;
-                }
+                int colorIndex = (row + col) % 8;
+                BrickColor color = static_cast<BrickColor>((colorIndex + 1) % 8);  // éviter DEFAULT
+                bricks.emplace_back(x, y, color);
             }
+
 
 
                 // Niveau 3 : lignes par couleur
