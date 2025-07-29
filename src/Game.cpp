@@ -348,7 +348,21 @@ void Game::checkCollisions() {
                 }
             }
 
-            ball.bounceVertical();
+            float overlapLeft = (bx2 + BALL_SIZE) - rx;
+            float overlapRight = (rx + rw) - bx2;
+            float overlapTop = (by2 + BALL_SIZE) - ry;
+            float overlapBottom = (ry + rh) - by2;
+
+            bool fromLeft = std::abs(overlapLeft) < std::abs(overlapRight);
+            bool fromTop = std::abs(overlapTop) < std::abs(overlapBottom);
+
+            float minOverlapX = fromLeft ? overlapLeft : overlapRight;
+            float minOverlapY = fromTop ? overlapTop : overlapBottom;
+
+            if (std::abs(minOverlapX) < std::abs(minOverlapY))
+                ball.bounceHorizontal();
+            else
+                ball.bounceVertical();
             break;
         }
     }
