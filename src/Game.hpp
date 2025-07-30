@@ -30,7 +30,7 @@ public:
     void releaseBall();
     float currentBallSpeed = BALL_SPEED;
     double lastSpeedAdjustTime = 0;
-
+    void spawnBalls(float x, float y);
     void updateBallSpeed();
 
 
@@ -71,7 +71,9 @@ private:
 
 
     Paddle paddle;
-    Ball ball;
+    //Ball ball;
+    std::vector<Ball> balls;
+
     Level level;
 
     bool stickyActive = false;

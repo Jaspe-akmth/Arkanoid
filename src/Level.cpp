@@ -109,6 +109,21 @@ void Level::reset(int levelNumber) {
 
                 bricks.push_back(brick);
             }
+            else if (levelNumber == 8) {
+                BrickColor color = static_cast<BrickColor>((row + col) % 8);
+                Brick brick(x, y, color);
+                brick.setHitCount(1);
+
+                // BONUS 'i' dans 5 briques CYAN sur la dernière ligne (cols 4 à 8)
+                if (row == BRICK_ROWS - 1 && col >= 4 && col <= 8) {
+                    brick = Brick(x, y, BrickColor::CYAN);
+                    brick.setHitCount(1);
+                    brick.setBonus('i');
+                }
+
+                bricks.push_back(brick);
+            }
+
 
 
         }
