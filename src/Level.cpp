@@ -123,6 +123,21 @@ void Level::reset(int levelNumber) {
 
                 bricks.push_back(brick);
             }
+            else if (levelNumber == 9) {
+                BrickColor color = static_cast<BrickColor>((row + col) % 8);
+                Brick brick(x, y, color);
+                brick.setHitCount(1);
+
+                // Capsule 'j' dans 5 briques grises sur la dernière ligne
+                if (row == BRICK_ROWS - 1 && col >= 4 && col <= 8) {
+                    brick = Brick(x, y, BrickColor::WHITE); // visuellement gris-blanc
+                    brick.setHitCount(1);
+                    brick.setBonus('j');
+                }
+
+                bricks.push_back(brick);
+            }
+
 
 
 

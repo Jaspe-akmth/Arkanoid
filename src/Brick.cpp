@@ -17,7 +17,13 @@ void Brick::draw(ALLEGRO_FONT* bonusFont) const {
         case BrickColor::SILVER:  fillColor = al_map_rgb(192, 192, 192); break;
         case BrickColor::GOLD:    fillColor = al_map_rgb(255, 215, 0);   break;
         case BrickColor::DEFAULT: fillColor = al_map_rgb(100, 200, 251); break;
-        case BrickColor::WHITE:   fillColor = al_map_rgb(255, 255, 255); break;
+        case BrickColor::WHITE:
+            if (bonus == 'j') {
+                fillColor = al_map_rgb(150, 150, 150);  // vrai gris clair pour capsule grise
+            } else {
+                fillColor = al_map_rgb(255, 255, 255);  // blanc classique
+            }
+            break;
         case BrickColor::ORANGE:  fillColor = al_map_rgb(255, 165, 0);   break;
         case BrickColor::CYAN:    fillColor = al_map_rgb(0, 255, 255);   break;
         case BrickColor::GREEN:   fillColor = al_map_rgb(0, 255, 0);     break;

@@ -116,6 +116,8 @@ void Game::handleEvents() {
                         ballStuck = false;
                         currentBallSpeed = BALL_SPEED;
                         updateBallSpeed();
+                        bonuses.clear();
+
 
                     }
                     break;
@@ -136,6 +138,8 @@ void Game::handleEvents() {
                         ballStuck = false;
                         currentBallSpeed = BALL_SPEED;
                         updateBallSpeed();
+                        bonuses.clear();
+
 
                     }
                     break;
@@ -284,6 +288,10 @@ void Game::update() {
             } else if (b.type == 'i') {
                 spawnBalls(paddle.getX() + paddle.getWidth() / 2, paddle.getY() - BALL_SIZE);
             }
+            else if (b.type == 'j') {
+                lives++;
+            }
+
 
             b.active = false;
         }
@@ -485,6 +493,8 @@ void Game::gameOver(bool won) {
     balls.push_back(b);
     levelNumber = 1;
     level.reset(levelNumber);
+    bonuses.clear();
+
 
 }
 
