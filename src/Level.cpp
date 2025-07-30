@@ -80,10 +80,18 @@ void Level::reset(int levelNumber) {
                     bricks.push_back(brick);
                 }
             }
+            else if (levelNumber == 6) {
+                BrickColor color = static_cast<BrickColor>((row + col) % 8);
+                Brick brick(x, y, color);
+                brick.setHitCount(1);  // comportement cassable normal
 
+                // Bonus capsule verte sur la dernière ligne, au centre
+                if (row == BRICK_ROWS - 1 && col == BRICK_COLS / 2) {
+                    brick.setBonus('c');
+                }
 
-
-
+                bricks.push_back(brick);
+            }
         }
     }
 }

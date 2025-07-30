@@ -41,3 +41,11 @@ float Ball::getDX() const { return dx; }
 float Ball::getDY() const { return dy; }
 void Ball::setDX(float d) { dx = d; }
 void Ball::setDY(float d) { dy = d; }
+void Ball::setX(float xVal) {
+    x = xVal;
+}
+
+void Ball::setY(float yVal) {
+    y = yVal;
+}
+

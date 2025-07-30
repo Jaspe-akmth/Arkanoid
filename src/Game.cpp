@@ -102,7 +102,7 @@ void Game::handleEvents() {
                     running = false;
                     break;
                 case ALLEGRO_KEY_N:
-                    if (levelNumber < 5) {
+                    if (levelNumber < MAX_LEVEL) {
                         levelNumber++;
                         level.reset(levelNumber);
                         ball.reset();
@@ -138,6 +138,10 @@ void Game::handleEvents() {
                             lastLaserTime = now;
                         }
                     }
+                    else if (stickyActive && ballStuck) {
+                        releaseBall();
+                    }
+
                     break;
 
 
@@ -196,14 +200,21 @@ void Game::update() {
         }
     }
 
-    // 🟡 Capture position balle avant update
-    float oldX = ball.getX();
-    float oldY = ball.getY();
+    // 🎾 Si balle collée à la raquette (bonus catch actif)
+    if (stickyActive && ballStuck) {
+        ball.setDX(0);
+        ball.setDY(0);
+        ball.setX(paddle.getX() + paddle.getWidth() / 2);
+        ball.setY(paddle.getY() - BALL_SIZE);
 
-    ball.update();
-
-    float newX = ball.getX();
-    float newY = ball.getY();
+        // Relâche automatique après 3 secondes
+        if (al_get_time() - stuckStartTime >= 3.0) {
+            releaseBall();
+        }
+    } else {
+        // Sinon comportement normal
+        ball.update();
+    }
 
     // 🧱 Détection classique + bonus
     checkCollisions();
@@ -232,6 +243,8 @@ void Game::update() {
                 laserActive = true;
             } else if (b.type == 'a') {
                 paddle.setWidth(paddle.getWidth() * 1.5f);
+            } else if (b.type == 'c') {  // capsule verte
+                stickyActive = true;
             }
 
             b.active = false;
@@ -239,7 +252,7 @@ void Game::update() {
     }
 
     // 💥 Balle tombée
-    if (ball.getY() > SCREEN_HEIGHT) {
+    if (!ballStuck && ball.getY() > SCREEN_HEIGHT) {
         lives--;
         if (lives <= 0)
             gameOver(false);
@@ -257,6 +270,7 @@ void Game::update() {
         gameOver(true);
     }
 }
+
 
 void Game::render() {
 
@@ -315,8 +329,14 @@ void Game::checkCollisions() {
         dx /= norm;
         dy /= norm;
 
-        ball.setDX(dx * BALL_SPEED);
-        ball.setDY(dy * BALL_SPEED);
+        if (stickyActive) {
+            ballStuck = true;
+            stuckStartTime = al_get_time();
+        } else {
+            ball.setDX(dx * BALL_SPEED);
+            ball.setDY(dy * BALL_SPEED);
+        }
+
     }
 
     // 🧱 Collision balle / briques
@@ -425,5 +445,15 @@ void Game::saveBestScore() {
     std::ofstream out("best_score.txt");
     if (out) out << bestScore;
 }
+
+void Game::releaseBall() {
+    ballStuck = false;
+    float dx = 0.0f;     // 🔁 PAS DE DÉVIATION LATÉRALE
+    float dy = -1.0f;    // 🔼 VERS LE HAUT
+
+    ball.setDX(dx * BALL_SPEED);
+    ball.setDY(dy * BALL_SPEED);
+}
+
 
 

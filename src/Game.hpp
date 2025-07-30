@@ -12,6 +12,7 @@
 #include <vector>
 #include "Laser.hpp"
 
+constexpr int MAX_LEVEL = 10;
 
 extern std::vector<Bonus> bonuses;
 extern bool laserActive;
@@ -25,6 +26,8 @@ public:
     bool init();
     void run();
     void shutdown();
+    void releaseBall();
+
 
 private:
     void update();
@@ -61,10 +64,14 @@ private:
     int levelNumber = 1;
 
 
-
     Paddle paddle;
     Ball ball;
     Level level;
+
+    bool stickyActive = false;
+    bool ballStuck = false;
+    double stuckStartTime = 0;
+
 };
 
 #endif

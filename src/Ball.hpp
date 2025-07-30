@@ -15,6 +15,9 @@ public:
     float getDY() const;
     void setDX(float dx);
     void setDY(float dy);
+    void setX(float xVal);
+    void setY(float yVal);
+
 
 
 private:
