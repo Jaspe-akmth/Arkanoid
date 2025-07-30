@@ -107,7 +107,13 @@ void Game::handleEvents() {
                         level.reset(levelNumber);
                         ball.reset();
                         score = 0;
-                        lives = 3;  // ✅ Réinitialisation des vies
+                        lives = 3;
+                        stickyActive = false;
+                        laserActive = false;
+                        ballStuck = false;
+                        currentBallSpeed = BALL_SPEED;
+                        updateBallSpeed();
+
                     }
                     break;
 
@@ -118,7 +124,13 @@ void Game::handleEvents() {
                         level.reset(levelNumber);
                         ball.reset();
                         score = 0;
-                        lives = 3;  // ✅ Réinitialisation des vies
+                        lives = 3;
+                        stickyActive = false;
+                        laserActive = false;
+                        ballStuck = false;
+                        currentBallSpeed = BALL_SPEED;
+                        updateBallSpeed();
+
                     }
                     break;
 
@@ -131,12 +143,12 @@ void Game::handleEvents() {
                 case ALLEGRO_KEY_SPACE:
                     if (laserActive) {
                         double now = al_get_time();
-                        if (now - lastLaserTime >= laserCooldown) {
-                            float lx = paddle.getX() + paddle.getWidth() / 2;
-                            float ly = paddle.getY();
-                            lasers.emplace_back(lx, ly);
-                            lastLaserTime = now;
+                        if (levelNumber == 7 && now - lastSpeedAdjustTime >= 2.0 && currentBallSpeed < BALL_SPEED) {
+                            currentBallSpeed = std::min(BALL_SPEED, currentBallSpeed + 0.1f);
+                            updateBallSpeed();
+                            lastSpeedAdjustTime = now;
                         }
+
                     }
                     else if (stickyActive && ballStuck) {
                         releaseBall();
@@ -239,6 +251,18 @@ void Game::update() {
                       bonusBottom >= paddleTop && bonusTop <= paddleBottom;
 
         if (caught) {
+            // ⚠️ Désactiver tous les autres bonus actifs avant d'en appliquer un nouveau
+            stickyActive = false;
+            laserActive = false;
+            paddle.resetWidth();
+
+            // ⛔️ Ne réinitialise pas la vitesse si on est au niveau 7
+            if (levelNumber != 7) {
+                currentBallSpeed = BALL_SPEED;
+                updateBallSpeed();
+            }
+
+
             if (b.type == 'l') {
                 laserActive = true;
             } else if (b.type == 'a') {
@@ -246,6 +270,11 @@ void Game::update() {
             } else if (b.type == 'c') {  // capsule verte
                 stickyActive = true;
             }
+            else if (b.type == 'r' && levelNumber == 7) {
+                currentBallSpeed = std::max(0.5f, currentBallSpeed - 0.5f);
+                updateBallSpeed();
+            }
+
 
             b.active = false;
         }
@@ -256,9 +285,15 @@ void Game::update() {
         lives--;
         if (lives <= 0)
             gameOver(false);
-        else
+        else {
             ball.reset();
+            if (levelNumber != 7) {
+                currentBallSpeed = BALL_SPEED;
+                updateBallSpeed();
+            }
+        }
     }
+
 
     // 🧹 Nettoyage des lasers inactifs
     lasers.erase(std::remove_if(lasers.begin(), lasers.end(),
@@ -333,8 +368,9 @@ void Game::checkCollisions() {
             ballStuck = true;
             stuckStartTime = al_get_time();
         } else {
-            ball.setDX(dx * BALL_SPEED);
-            ball.setDY(dy * BALL_SPEED);
+            ball.setDX(dx * currentBallSpeed);
+            ball.setDY(dy * currentBallSpeed);
+
         }
 
     }
@@ -455,5 +491,15 @@ void Game::releaseBall() {
     ball.setDY(dy * BALL_SPEED);
 }
 
+void Game::updateBallSpeed() {
+    float dx = ball.getDX();
+    float dy = ball.getDY();
+    float norm = std::sqrt(dx * dx + dy * dy);
+
+    if (norm > 0.01f) {
+        ball.setDX((dx / norm) * currentBallSpeed);
+        ball.setDY((dy / norm) * currentBallSpeed);
+    }
+}
 
 

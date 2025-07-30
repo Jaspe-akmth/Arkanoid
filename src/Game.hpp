@@ -11,6 +11,7 @@
 #include "Bonus.hpp"
 #include <vector>
 #include "Laser.hpp"
+#include "utils.hpp"
 
 constexpr int MAX_LEVEL = 10;
 
@@ -27,6 +28,11 @@ public:
     void run();
     void shutdown();
     void releaseBall();
+    float currentBallSpeed = BALL_SPEED;
+    double lastSpeedAdjustTime = 0;
+
+    void updateBallSpeed();
+
 
 
 private:
