@@ -1,15 +1,18 @@
 #ifndef GAME_HPP
 #define GAME_HPP
 
+// Allegro includes for core systems, fonts, primitives, and TrueType font support
 #include <allegro5/allegro.h>
 #include <allegro5/allegro_font.h>
 #include <allegro5/allegro_primitives.h>
 #include <allegro5/allegro_ttf.h>
+
 #include <vector>
 #include <iostream>
 #include <cmath>
 #include <fstream>
 #include <algorithm>
+
 #include "Paddle.hpp"
 #include "Ball.hpp"
 #include "Brick.hpp"
@@ -18,68 +21,68 @@
 #include "Laser.hpp"
 #include "utils.hpp"
 
+constexpr int MAX_LEVEL = 10;  // Maximum number of levels in the game
 
-constexpr int MAX_LEVEL = 10;
-
-extern std::vector<Bonus> bonuses;
-extern bool laserActive;
-extern std::vector<Laser> lasers;
-
+// Global variables shared across translation units
+extern std::vector<Bonus> bonuses;  // Active bonuses in the game
+extern bool laserActive;            // Whether the laser power-up is active
+extern std::vector<Laser> lasers;   // List of active lasers
 
 class Game {
 public:
-    Game();
-    bool init();
-    void run();
-    void shutdown();
-    void releaseBall();
-    float currentBallSpeed = BALL_SPEED;
-    double lastSpeedAdjustTime = 0;
-    void spawnBalls(float x, float y);
-    void updateBallSpeed();
-
+    Game();              // Constructor
+    bool init();         // Initialize Allegro and game objects
+    void run();          // Start the main game loop
+    void shutdown();     // Clean up and shut down the game
+    void releaseBall();  // Release the ball from the paddle
+    float currentBallSpeed = BALL_SPEED;        // Current speed of the ball
+    double lastSpeedAdjustTime = 0;             // Last time speed was adjusted
+    void spawnBalls(float x, float y);          // Spawn additional balls
+    void updateBallSpeed();                     // Adjust ball speed based on gameplay
 
 private:
-    void update();
-    void render();
-    void handleEvents();
-    void checkCollisions();
-    void resetLevel();
-    void gameOver(bool won);
+    void update();          // Update game state (movement, logic)
+    void render();          // Draw everything on screen
+    void handleEvents();    // Handle user input and events
+    void checkCollisions(); // Detect and handle collisions
+    void resetLevel();      // Reset or load a new level
+    void gameOver(bool won); // Handle game over screen or logic
 
-    int bestScore = 0;
-    void loadBestScore();
-    void saveBestScore();
-    int pointsForColor(BrickColor color);
+    int bestScore = 0;      // Highest score saved
+    void loadBestScore();   // Load the best score from file
+    void saveBestScore();   // Save the best score to file
+    int pointsForColor(BrickColor color); // Return point value based on brick color
 
-    ALLEGRO_DISPLAY* display;
-    ALLEGRO_EVENT_QUEUE* eventQueue;
-    ALLEGRO_TIMER* timer;
-    ALLEGRO_FONT* font;
-    ALLEGRO_FONT* bonusFont = nullptr;
+    // Allegro objects
+    ALLEGRO_DISPLAY* display;          // Game window
+    ALLEGRO_EVENT_QUEUE* eventQueue;   // Event queue for inputs and timers
+    ALLEGRO_TIMER* timer;              // Game timer
+    ALLEGRO_FONT* font;                // Font for general UI
+    ALLEGRO_FONT* bonusFont = nullptr; // Font for displaying bonus letters
 
-    bool running;
-    bool redraw;
-    int score;
-    int lives;
+    // Game state
+    bool running;        // Whether the game is running
+    bool redraw;         // Whether the screen needs to be redrawn
+    int score;           // Player's current score
+    int lives;           // Remaining lives
 
-    double lastLaserTime = 0;
-    const double laserCooldown = 0.3;
+    // Laser-related timing
+    double lastLaserTime = 0;          // Last time a laser was fired
+    const double laserCooldown = 0.3;  // Time between laser shots
 
-    bool leftPressed = false;
-    bool rightPressed = false;
-    int levelNumber = 1;
+    // Input states
+    bool leftPressed = false;          // Whether left movement is pressed
+    bool rightPressed = false;         // Whether right movement is pressed
+    int levelNumber = 1;               // Current level number
 
-    Paddle paddle;
+    Paddle paddle;                     // The player's paddle
+    std::vector<Ball> balls;           // List of balls in play
+    Level level;                       // The current level (bricks)
 
-    std::vector<Ball> balls;
-
-    Level level;
-
-    bool stickyActive = false;
-    bool ballStuck = false;
-    double stuckStartTime = 0;
-
+    // Sticky paddle bonus
+    bool stickyActive = false;         // Whether sticky paddle is active
+    bool ballStuck = false;            // Whether the ball is currently stuck to the paddle
+    double stuckStartTime = 0;         // When the ball became stuck
 };
 
 #endif

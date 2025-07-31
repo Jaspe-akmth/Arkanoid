@@ -1,14 +1,17 @@
 #include "Game.hpp"
 
-std::vector<Bonus> bonuses;
-bool laserActive = false;
-std::vector<Laser> lasers;
+// Global variables used across game files
+std::vector<Bonus> bonuses;      // List of active bonuses
+bool laserActive = false;        // Flag for laser power-up status
+std::vector<Laser> lasers;       // List of active lasers
 
+// Constructor: initialize member variables
 Game::Game()
         : display(nullptr), eventQueue(nullptr), timer(nullptr),
           font(nullptr), running(false), redraw(false),
           score(0), lives(3), levelNumber(1) {}
 
+// Initialize Allegro, game resources, fonts, and state
 bool Game::init() {
     if (!al_init()) return false;
     if (!al_install_keyboard()) return false;
@@ -22,35 +25,35 @@ bool Game::init() {
 
     bonusFont = al_load_ttf_font("arial.ttf", 12, 0);
     if (!bonusFont) {
-        std::cerr << "Erreur : police bonus manquante\n";
+        std::cerr << "Error: bonus font missing\n";
         return false;
     }
-
 
     font = al_load_ttf_font("arial.ttf", 24, 0);
     if (!font) {
-        std::cerr << "Erreur : police manquante (arial.ttf)\n";
+        std::cerr << "Error: main font missing (arial.ttf)\n";
         return false;
     }
 
-    timer = al_create_timer(1.0 / 120);
+    timer = al_create_timer(1.0 / 120);  // 120 FPS
     eventQueue = al_create_event_queue();
 
+    // Register input, timer, and display event sources
     al_register_event_source(eventQueue, al_get_keyboard_event_source());
     al_register_event_source(eventQueue, al_get_mouse_event_source());
     al_register_event_source(eventQueue, al_get_display_event_source(display));
     al_register_event_source(eventQueue, al_get_timer_event_source(timer));
 
     loadBestScore();
-    level.reset(levelNumber);
+    level.reset(levelNumber);  // Load first level
     running = true;
     redraw = true;
 
-    al_start_timer(timer);
+    al_start_timer(timer);  // Start game timer
     return true;
-
 }
 
+// Main game loop
 void Game::run() {
     while (running) {
         handleEvents();
@@ -62,15 +65,16 @@ void Game::run() {
     }
 }
 
+// Clean up resources
 void Game::shutdown() {
     if (font) al_destroy_font(font);
     if (timer) al_destroy_timer(timer);
     if (eventQueue) al_destroy_event_queue(eventQueue);
     if (display) al_destroy_display(display);
     if (bonusFont) al_destroy_font(bonusFont);
-
 }
 
+// Process user input and events
 void Game::handleEvents() {
     ALLEGRO_EVENT ev;
     while (al_get_next_event(eventQueue, &ev)) {
@@ -91,7 +95,7 @@ void Game::handleEvents() {
                 case ALLEGRO_KEY_ESCAPE:
                     running = false;
                     break;
-                case ALLEGRO_KEY_N:
+                case ALLEGRO_KEY_N: // Next level
                     if (levelNumber < MAX_LEVEL) {
                         levelNumber++;
                         level.reset(levelNumber);
@@ -110,7 +114,7 @@ void Game::handleEvents() {
                     }
                     break;
 
-                case ALLEGRO_KEY_B:
+                case ALLEGRO_KEY_B: // Previous level
                     if (levelNumber > 1) {
                         levelNumber--;
                         level.reset(levelNumber);
@@ -137,6 +141,7 @@ void Game::handleEvents() {
 
                 case ALLEGRO_KEY_SPACE:
                     if (laserActive) {
+                        // Speed ramp-up mechanic for level 7
                         double now = al_get_time();
                         if (levelNumber == 7 && now - lastSpeedAdjustTime >= 2.0 && currentBallSpeed < BALL_SPEED) {
                             currentBallSpeed = std::min(BALL_SPEED, currentBallSpeed + 0.1f);
@@ -145,11 +150,12 @@ void Game::handleEvents() {
                         }
                     }
                     else if (stickyActive && ballStuck) {
-                        releaseBall();
+                        releaseBall(); // Release sticky ball
                     }
                     break;
             }
         } else if (ev.type == ALLEGRO_EVENT_KEY_UP) {
+            // Stop paddle movement on key release
             switch (ev.keyboard.keycode) {
                 case ALLEGRO_KEY_A:
                 case ALLEGRO_KEY_Q:
@@ -160,14 +166,13 @@ void Game::handleEvents() {
                     rightPressed = false;
                     break;
             }
+        } else if (ev.type == ALLEGRO_EVENT_MOUSE_AXES) {
+            paddle.moveTo(ev.mouse.x); // Paddle follows mouse movement
         }
-        else if (ev.type == ALLEGRO_EVENT_MOUSE_AXES) {
-            paddle.moveTo(ev.mouse.x);
-        }
-
     }
 }
 
+// Update all game entities and mechanics
 void Game::update() {
     if (leftPressed) paddle.moveLeft();
     if (rightPressed) paddle.moveRight();
@@ -178,12 +183,12 @@ void Game::update() {
         if (laser.active) laser.update();
     }
 
+    // Laser vs Brick collision
     for (Laser& laser : lasers) {
         if (!laser.active) continue;
-
         for (Brick& brick : level.getBricks()) {
             if (!brick.isAlive()) continue;
-            if (brick.getColor() == BrickColor::WHITE) continue;
+            if (brick.getColor() == BrickColor::WHITE) continue; // Indestructible
 
             float rx = brick.getX();
             float ry = brick.getY();
@@ -200,15 +205,15 @@ void Game::update() {
         }
     }
 
+    // Handle sticky ball logic
     if (stickyActive && ballStuck && !balls.empty()) {
         balls[0].setDX(0);
         balls[0].setDY(0);
         balls[0].setX(paddle.getX() + paddle.getWidth() / 2);
         balls[0].setY(paddle.getY() - BALL_SIZE);
 
-
         if (al_get_time() - stuckStartTime >= 3.0) {
-            releaseBall();
+            releaseBall(); // Auto-release after delay
         }
     } else {
         for (Ball& b : balls) b.update();
@@ -216,6 +221,7 @@ void Game::update() {
 
     checkCollisions();
 
+    // Bonus collision with paddle
     for (Bonus& b : bonuses) {
         if (!b.active) continue;
         b.update();
@@ -235,7 +241,7 @@ void Game::update() {
                       bonusBottom >= paddleTop && bonusTop <= paddleBottom;
 
         if (caught) {
-            bool interruptionActive = (balls.size() > 1);
+            bool interruptionActive = (balls.size() > 1); // Don't apply if multi-ball
 
             if (!interruptionActive) {
                 stickyActive = false;
@@ -248,6 +254,7 @@ void Game::update() {
                 }
             }
 
+            // Apply bonus effects
             if (b.type == 'l' && !interruptionActive) {
                 laserActive = true;
             } else if (b.type == 'a' && !interruptionActive) {
@@ -270,6 +277,7 @@ void Game::update() {
 
     }
 
+    // Remove inactive lasers and out-of-bounds balls
     lasers.erase(std::remove_if(lasers.begin(), lasers.end(),
                                 [](const Laser& l) { return !l.active; }),
                  lasers.end());
@@ -278,6 +286,7 @@ void Game::update() {
                                [](const Ball& b) { return b.getY() > SCREEN_HEIGHT; }),
                 balls.end());
 
+    // Handle life loss and level clear
     if (balls.empty()) {
         lives--;
         if (lives <= 0) gameOver(false);
@@ -293,8 +302,9 @@ void Game::update() {
     }
 }
 
+// Render all game elements
 void Game::render() {
-    al_clear_to_color(al_map_rgb(0, 0, 0));
+    al_clear_to_color(al_map_rgb(0, 0, 0)); // Clear screen
 
     paddle.draw();
     for (const Ball& b : balls)
@@ -320,24 +330,22 @@ void Game::render() {
     al_flip_display();
 }
 
+// Ball & Brick collision detection
 void Game::checkCollisions() {
     for (Ball& ball : balls) {
         float bx = ball.getX();
         float by = ball.getY();
-        float px = paddle.getX();
-        float py = paddle.getY();
-        float pw = paddle.getWidth();
-        float ph = paddle.getHeight();
 
-        if (bx + BALL_SIZE > px && bx < px + pw &&
-            by + BALL_SIZE > py && by < py + ph) {
+        // Paddle collision
+        if (bx + BALL_SIZE > paddle.getX() && bx < paddle.getX() + paddle.getWidth() &&
+            by + BALL_SIZE > paddle.getY() && by < paddle.getY() + paddle.getHeight()) {
 
-            float x = bx - px;
-            float alpha = 30 + 120 * (1.0f - x / pw);
-            float rad = alpha * ALLEGRO_PI / 180.0;
+            float x = bx - paddle.getX();
+            float angle = 30 + 120 * (1.0f - x / paddle.getWidth()); // Angle based on impact point
+            float rad = angle * ALLEGRO_PI / 180.0;
+            float dx = cos(rad), dy = -sin(rad);
 
-            float dx = cos(rad);
-            float dy = -sin(rad);
+            // Normalize vector
             float norm = sqrt(dx * dx + dy * dy);
             dx /= norm;
             dy /= norm;
@@ -351,38 +359,33 @@ void Game::checkCollisions() {
             }
         }
 
+        // Brick collision
         for (Brick& brick : level.getBricks()) {
             if (!brick.isAlive()) continue;
 
-            float bx2 = ball.getX();
-            float by2 = ball.getY();
             float rx = brick.getX();
             float ry = brick.getY();
             float rw = brick.getWidth();
             float rh = brick.getHeight();
 
-            if (bx2 + BALL_SIZE > rx && bx2 < rx + rw &&
-                by2 + BALL_SIZE > ry && by2 < ry + rh) {
+            if (bx + BALL_SIZE > rx && bx < rx + rw &&
+                by + BALL_SIZE > ry && by < ry + rh) {
 
                 if (!brick.isIndestructible()) {
                     brick.hit();
-
                     if (!brick.isAlive()) {
                         score += pointsForColor(brick.getColor());
-
                         if (brick.getBonus() != '\0' && balls.size() == 1) {
-                            bonuses.emplace_back(
-                                    brick.getX() + brick.getWidth() / 2,
-                                    brick.getY() + brick.getHeight(),
-                                    brick.getBonus());
+                            bonuses.emplace_back(rx + rw / 2, ry + rh, brick.getBonus());
                         }
                     }
                 }
 
-                float overlapLeft = (bx2 + BALL_SIZE) - rx;
-                float overlapRight = (rx + rw) - bx2;
-                float overlapTop = (by2 + BALL_SIZE) - ry;
-                float overlapBottom = (ry + rh) - by2;
+                // Determine collision side for bounce logic
+                float overlapLeft = (bx + BALL_SIZE) - rx;
+                float overlapRight = (rx + rw) - bx;
+                float overlapTop = (by + BALL_SIZE) - ry;
+                float overlapBottom = (ry + rh) - by;
 
                 bool fromLeft = std::abs(overlapLeft) < std::abs(overlapRight);
                 bool fromTop = std::abs(overlapTop) < std::abs(overlapBottom);
@@ -401,30 +404,31 @@ void Game::checkCollisions() {
     }
 }
 
+// Return score value based on brick color
 int Game::pointsForColor(BrickColor color) {
     switch (color) {
         case BrickColor::DEFAULT:   return 1;
-        case BrickColor::WHITE:   return 50;
-        case BrickColor::ORANGE:  return 60;
-        case BrickColor::CYAN:    return 70;
-        case BrickColor::GREEN:   return 80;
-        case BrickColor::RED:     return 90;
-        case BrickColor::BLUE:    return 100;
-        case BrickColor::MAGENTA: return 110;
-        case BrickColor::YELLOW:  return 120;
-        case BrickColor::SILVER: return 200;
-        case BrickColor::GOLD: return 0;
+        case BrickColor::WHITE:     return 50;
+        case BrickColor::ORANGE:    return 60;
+        case BrickColor::CYAN:      return 70;
+        case BrickColor::GREEN:     return 80;
+        case BrickColor::RED:       return 90;
+        case BrickColor::BLUE:      return 100;
+        case BrickColor::MAGENTA:   return 110;
+        case BrickColor::YELLOW:    return 120;
+        case BrickColor::SILVER:    return 200;
+        case BrickColor::GOLD:      return 0;
     }
     return 0;
 }
 
-
+// Display victory or game over screen
 void Game::gameOver(bool won) {
     al_clear_to_color(al_map_rgb(0, 0, 0));
-    const char* msg = won ? "VICTOIRE !" : "GAME OVER";
+    const char* msg = won ? "VICTORY!" : "GAME OVER";
     if (font) {
-    al_draw_textf(font, al_map_rgb(255, 255, 255), SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2, ALLEGRO_ALIGN_CENTER, "%s\nScore: %d", msg, score);
-    al_draw_text(font, al_map_rgb(255, 255, 255), SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 + 40, ALLEGRO_ALIGN_CENTER, "Appuyez sur une touche...");
+        al_draw_textf(font, al_map_rgb(255, 255, 255), SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2, ALLEGRO_ALIGN_CENTER, "%s\nScore: %d", msg, score);
+        al_draw_text(font, al_map_rgb(255, 255, 255), SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 + 40, ALLEGRO_ALIGN_CENTER, "Press any key...");
     }
     al_flip_display();
 
@@ -440,6 +444,7 @@ void Game::gameOver(bool won) {
         saveBestScore();
     }
 
+    // Reset game state
     score = 0;
     lives = 3;
     balls.clear();
@@ -451,27 +456,28 @@ void Game::gameOver(bool won) {
     bonuses.clear();
 }
 
+// Load best score from file
 void Game::loadBestScore() {
     std::ifstream in("best_score.txt");
     if (in) in >> bestScore;
 }
 
+// Save best score to file
 void Game::saveBestScore() {
     std::ofstream out("best_score.txt");
     if (out) out << bestScore;
 }
 
+// Release a stuck ball from the paddle
 void Game::releaseBall() {
     ballStuck = false;
     if (!balls.empty()) {
-        float dx = 0.0f;
-        float dy = -1.0f;
-        balls[0].setDX(dx * BALL_SPEED);
-        balls[0].setDY(dy * BALL_SPEED);
+        balls[0].setDX(0.0f * BALL_SPEED);
+        balls[0].setDY(-1.0f * BALL_SPEED);
     }
 }
 
-
+// Normalize ball speed vectors to match currentBallSpeed
 void Game::updateBallSpeed() {
     for (Ball& b : balls) {
         float dx = b.getDX();
@@ -484,6 +490,7 @@ void Game::updateBallSpeed() {
     }
 }
 
+// Spawn 3 balls in a fan pattern
 void Game::spawnBalls(float x, float y) {
     balls.clear();
     for (int i = 0; i < 3; ++i) {
