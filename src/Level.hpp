@@ -1,10 +1,11 @@
 #ifndef LEVEL_HPP
 #define LEVEL_HPP
 
-#include <vector>
 #include "Brick.hpp"
-#include <allegro5/allegro_font.h>  // ajoute si nécessaire
-
+#include "utils.hpp"
+#include <allegro5/allegro_font.h>
+#include <cstdlib>
+#include <vector>
 
 class Level {
 public:

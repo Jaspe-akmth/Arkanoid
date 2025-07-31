@@ -14,9 +14,7 @@ const float BALL_SPEED = 2.5f;
 const int BRICK_ROWS = 8;
 const int BRICK_COLS = 14;
 
-// ⚠️ BRICK_WIDTH est maintenant dynamique pour que les briques remplissent toute la largeur
 const int BRICK_WIDTH = SCREEN_WIDTH / BRICK_COLS;
 const int BRICK_HEIGHT = 20;
 
 #endif
-

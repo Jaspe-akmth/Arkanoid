@@ -1,6 +1,9 @@
 #ifndef BALL_HPP
 #define BALL_HPP
 
+#include "utils.hpp"
+#include <allegro5/allegro_primitives.h>
+
 class Ball {
 public:
     Ball();
@@ -17,7 +20,6 @@ public:
     void setDY(float dy);
     void setX(float xVal);
     void setY(float yVal);
-
 
 
 private:

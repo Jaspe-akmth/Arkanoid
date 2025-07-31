@@ -1,5 +1,4 @@
 #include "Laser.hpp"
-#include <allegro5/allegro_primitives.h>
 
 Laser::Laser(float x, float y)
         : x(x), y(y), speed(8.0f), active(true) {}

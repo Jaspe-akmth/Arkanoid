@@ -1,6 +1,4 @@
 #include "Ball.hpp"
-#include "utils.hpp"
-#include <allegro5/allegro_primitives.h>
 
 Ball::Ball() {
     reset();

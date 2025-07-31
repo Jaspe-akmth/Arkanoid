@@ -2,10 +2,12 @@
 #define BRICK_HPP
 
 #include <allegro5/allegro_primitives.h>
-#include <allegro5/allegro_font.h>  // assure-toi que cette ligne est bien présente en haut du fichier
+#include <allegro5/allegro_font.h>
+#include <allegro5/allegro_ttf.h>
+#include <cctype>
+#include "utils.hpp"
 
 
-// 🎨 Couleurs possibles des briques
 enum class BrickColor {
     DEFAULT, WHITE, ORANGE, CYAN, GREEN, RED, BLUE, MAGENTA, YELLOW, SILVER, GOLD
 
@@ -30,18 +32,12 @@ public:
     void setHitCount(int count);
 
 
-
-
-
 private:
     float x, y;
     bool alive;
     BrickColor color;
     char bonus;
     int hitCount = 1;
-
-
 };
 
 #endif
-

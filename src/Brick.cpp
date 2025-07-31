@@ -1,8 +1,4 @@
 #include "Brick.hpp"
-#include "utils.hpp"
-#include <allegro5/allegro_font.h>
-#include <allegro5/allegro_ttf.h>
-#include <cctype>  // pour toupper()
 
 
 Brick::Brick(float xPos, float yPos, BrickColor c)
@@ -11,7 +7,6 @@ Brick::Brick(float xPos, float yPos, BrickColor c)
 void Brick::draw(ALLEGRO_FONT* bonusFont) const {
     if (!alive) return;
 
-    // 1. Choisir la couleur de fond
     ALLEGRO_COLOR fillColor;
     switch (color) {
         case BrickColor::SILVER:  fillColor = al_map_rgb(192, 192, 192); break;
@@ -19,9 +14,9 @@ void Brick::draw(ALLEGRO_FONT* bonusFont) const {
         case BrickColor::DEFAULT: fillColor = al_map_rgb(100, 200, 251); break;
         case BrickColor::WHITE:
             if (bonus == 'j') {
-                fillColor = al_map_rgb(150, 150, 150);  // vrai gris clair pour capsule grise
+                fillColor = al_map_rgb(150, 150, 150);
             } else {
-                fillColor = al_map_rgb(255, 255, 255);  // blanc classique
+                fillColor = al_map_rgb(255, 255, 255);
             }
             break;
         case BrickColor::ORANGE:  fillColor = al_map_rgb(255, 165, 0);   break;
@@ -33,21 +28,18 @@ void Brick::draw(ALLEGRO_FONT* bonusFont) const {
         case BrickColor::YELLOW:  fillColor = al_map_rgb(255, 255, 0);   break;
     }
 
-    // 2. Fond
     al_draw_filled_rectangle(x, y, x + BRICK_WIDTH, y + BRICK_HEIGHT, fillColor);
 
-    // 3. Texte bonus (si présent)
     if (bonus != '\0' && bonusFont) {
         al_draw_textf(bonusFont, al_map_rgb(255, 255, 255),
                       x + BRICK_WIDTH / 2, y + BRICK_HEIGHT / 2 - 6,
                       ALLEGRO_ALIGN_CENTER, "%c", toupper(bonus));
     }
 
-    // 4. Contour selon état
     if (color == BrickColor::SILVER && hitCount == 1)
-        al_draw_rectangle(x, y, x + BRICK_WIDTH, y + BRICK_HEIGHT, al_map_rgb(255, 0, 0), 2);  // rouge
+        al_draw_rectangle(x, y, x + BRICK_WIDTH, y + BRICK_HEIGHT, al_map_rgb(255, 0, 0), 2);
     else
-        al_draw_rectangle(x, y, x + BRICK_WIDTH, y + BRICK_HEIGHT, al_map_rgb(0, 0, 0), 1);    // noir
+        al_draw_rectangle(x, y, x + BRICK_WIDTH, y + BRICK_HEIGHT, al_map_rgb(0, 0, 0), 1);
 }
 
 bool Brick::isAlive() const { return alive; }
@@ -64,7 +56,7 @@ void Brick::setBonus(char b) { bonus = b; }
 
 
 void Brick::hit() {
-    if (color == BrickColor::GOLD) return;  // jamais détruite
+    if (color == BrickColor::GOLD) return;
     if (--hitCount <= 0) destroy();
 }
 
@@ -79,5 +71,3 @@ int Brick::getHitCount() const {
 void Brick::setHitCount(int count) {
     hitCount = count;
 }
-
-

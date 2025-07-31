@@ -1,14 +1,4 @@
 #include "Game.hpp"
-#include "utils.hpp"
-#include <allegro5/allegro_primitives.h>
-#include <allegro5/allegro_ttf.h>
-#include <allegro5/allegro_font.h>
-#include <iostream>
-#include <cmath>
-#include <fstream>
-#include "Game.hpp"
-#include <algorithm>
-
 
 std::vector<Bonus> bonuses;
 bool laserActive = false;
@@ -17,7 +7,7 @@ std::vector<Laser> lasers;
 Game::Game()
         : display(nullptr), eventQueue(nullptr), timer(nullptr),
           font(nullptr), running(false), redraw(false),
-          score(0), lives(3), levelNumber(1) {}  // ✅ Ici
+          score(0), lives(3), levelNumber(1) {}
 
 bool Game::init() {
     if (!al_init()) return false;
@@ -47,12 +37,12 @@ bool Game::init() {
     eventQueue = al_create_event_queue();
 
     al_register_event_source(eventQueue, al_get_keyboard_event_source());
-    al_register_event_source(eventQueue, al_get_mouse_event_source());  // <- ici
+    al_register_event_source(eventQueue, al_get_mouse_event_source());
     al_register_event_source(eventQueue, al_get_display_event_source(display));
     al_register_event_source(eventQueue, al_get_timer_event_source(timer));
 
     loadBestScore();
-    level.reset(levelNumber);  // ← affichera bon style dès le début
+    level.reset(levelNumber);
     running = true;
     redraw = true;
 
@@ -117,11 +107,8 @@ void Game::handleEvents() {
                         currentBallSpeed = BALL_SPEED;
                         updateBallSpeed();
                         bonuses.clear();
-
-
                     }
                     break;
-
 
                 case ALLEGRO_KEY_B:
                     if (levelNumber > 1) {
@@ -140,10 +127,8 @@ void Game::handleEvents() {
                         updateBallSpeed();
                         bonuses.clear();
 
-
                     }
                     break;
-
 
                 case ALLEGRO_KEY_R:
                     bestScore = 0;
@@ -158,16 +143,11 @@ void Game::handleEvents() {
                             updateBallSpeed();
                             lastSpeedAdjustTime = now;
                         }
-
                     }
                     else if (stickyActive && ballStuck) {
                         releaseBall();
                     }
-
                     break;
-
-
-
             }
         } else if (ev.type == ALLEGRO_EVENT_KEY_UP) {
             switch (ev.keyboard.keycode) {
@@ -194,12 +174,10 @@ void Game::update() {
 
     paddle.update();
 
-    // 🔁 Mise à jour des lasers
     for (Laser& laser : lasers) {
         if (laser.active) laser.update();
     }
 
-    // 💥 Collision laser / briques
     for (Laser& laser : lasers) {
         if (!laser.active) continue;
 
@@ -222,7 +200,6 @@ void Game::update() {
         }
     }
 
-    // 🎾 Si balle collée à la raquette (bonus catch actif)
     if (stickyActive && ballStuck && !balls.empty()) {
         balls[0].setDX(0);
         balls[0].setDY(0);
@@ -230,19 +207,15 @@ void Game::update() {
         balls[0].setY(paddle.getY() - BALL_SIZE);
 
 
-        // Relâche automatique après 3 secondes
         if (al_get_time() - stuckStartTime >= 3.0) {
             releaseBall();
         }
     } else {
-        // Sinon comportement normal
         for (Ball& b : balls) b.update();
     }
 
-    // 🧱 Détection classique + bonus
     checkCollisions();
 
-    // 🎁 Gestion des bonus
     for (Bonus& b : bonuses) {
         if (!b.active) continue;
         b.update();
@@ -262,7 +235,6 @@ void Game::update() {
                       bonusBottom >= paddleTop && bonusTop <= paddleBottom;
 
         if (caught) {
-            // Ne pas appliquer d'autres bonus si interruption (3 balles) est active
             bool interruptionActive = (balls.size() > 1);
 
             if (!interruptionActive) {
@@ -298,18 +270,14 @@ void Game::update() {
 
     }
 
-
-    // 🧹 Nettoyage des lasers inactifs
     lasers.erase(std::remove_if(lasers.begin(), lasers.end(),
                                 [](const Laser& l) { return !l.active; }),
                  lasers.end());
 
-    // 🔻 Supprimer les balles tombées
     balls.erase(std::remove_if(balls.begin(), balls.end(),
                                [](const Ball& b) { return b.getY() > SCREEN_HEIGHT; }),
                 balls.end());
 
-// 🧹 Si toutes les balles sont perdues
     if (balls.empty()) {
         lives--;
         if (lives <= 0) gameOver(false);
@@ -320,19 +288,13 @@ void Game::update() {
         }
     }
 
-    // 🎯 Niveau terminé ?
     if (level.isCleared()) {
         gameOver(true);
     }
 }
 
-
 void Game::render() {
-
-
-    al_clear_to_color(al_map_rgb(0, 0, 0));  // <-- AJOUTE CECI tout en haut
-
-
+    al_clear_to_color(al_map_rgb(0, 0, 0));
 
     paddle.draw();
     for (const Ball& b : balls)
@@ -341,16 +303,12 @@ void Game::render() {
         if (b.active) b.draw(bonusFont);
     }
 
-
     for (const Laser& laser : lasers) {
         if (laser.active) laser.draw();
     }
 
-
     level.draw(bonusFont);
 
-
-    // Affichage score et vies
     if (font) {
         al_draw_textf(font, al_map_rgb(255, 255, 0), SCREEN_WIDTH / 2, 40, ALLEGRO_ALIGN_CENTER, "Best: %d", bestScore);
 
@@ -364,7 +322,6 @@ void Game::render() {
 
 void Game::checkCollisions() {
     for (Ball& ball : balls) {
-        // 🎾 Collision balle / raquette
         float bx = ball.getX();
         float by = ball.getY();
         float px = paddle.getX();
@@ -385,7 +342,7 @@ void Game::checkCollisions() {
             dx /= norm;
             dy /= norm;
 
-            if (stickyActive && balls.size() == 1) {  // bonus 'c' = attraper seulement si 1 balle
+            if (stickyActive && balls.size() == 1) {
                 ballStuck = true;
                 stuckStartTime = al_get_time();
             } else {
@@ -394,7 +351,6 @@ void Game::checkCollisions() {
             }
         }
 
-        // 🧱 Collision balle / briques
         for (Brick& brick : level.getBricks()) {
             if (!brick.isAlive()) continue;
 
@@ -414,7 +370,6 @@ void Game::checkCollisions() {
                     if (!brick.isAlive()) {
                         score += pointsForColor(brick.getColor());
 
-                        // BONUS ne tombe que si interruption inactive
                         if (brick.getBonus() != '\0' && balls.size() == 1) {
                             bonuses.emplace_back(
                                     brick.getX() + brick.getWidth() / 2,
@@ -494,10 +449,7 @@ void Game::gameOver(bool won) {
     levelNumber = 1;
     level.reset(levelNumber);
     bonuses.clear();
-
-
 }
-
 
 void Game::loadBestScore() {
     std::ifstream in("best_score.txt");
@@ -532,7 +484,6 @@ void Game::updateBallSpeed() {
     }
 }
 
-
 void Game::spawnBalls(float x, float y) {
     balls.clear();
     for (int i = 0; i < 3; ++i) {
@@ -547,5 +498,3 @@ void Game::spawnBalls(float x, float y) {
         balls.push_back(b);
     }
 }
-
-
