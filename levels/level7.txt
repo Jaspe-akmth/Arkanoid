@@ -1,0 +1,9 @@
+w r g c b m y w r g c b m y
+r g c b m y w o g c b m y w
+g c b m y w o c c b m y w o
+c b m y w o c g b m y w o c
+b m y w o c g r m y w o c g
+m y w o c g r b y w o c g r
+y w o c g r b m w o c g r b
+o:r o:r o:r o:r o:r o:r o:r o:ro:ro:r
+o:r o:r o:r o:r o:r o:r o:r
