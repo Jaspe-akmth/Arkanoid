@@ -106,6 +106,7 @@ void Game::handleEvents() {
                         score = 0;
                         lives = 3;
                         stickyActive = false;
+                        paddle.resetWidth();
                         laserActive = false;
                         ballStuck = false;
                         currentBallSpeed = BALL_SPEED;
@@ -124,6 +125,7 @@ void Game::handleEvents() {
                         balls.push_back(b);
                         score = 0;
                         lives = 3;
+                        paddle.resetWidth();
                         stickyActive = false;
                         laserActive = false;
                         ballStuck = false;
@@ -301,8 +303,26 @@ void Game::update() {
     }
 
     if (level.isCleared()) {
-        gameOver(true);
+        if (levelNumber < MAX_LEVEL) {
+            levelNumber++;
+            level.reset(levelNumber);
+            balls.clear();
+            Ball b;
+            b.reset();
+            balls.push_back(b);
+            lives = 3;
+            score = 0;
+            laserActive = false;
+            stickyActive = false;
+            ballStuck = false;
+            currentBallSpeed = BALL_SPEED;
+            updateBallSpeed();
+            bonuses.clear();
+        } else {
+            gameOver(true);  // Vraie victoire finale
+        }
     }
+
 }
 
 // Render all game elements

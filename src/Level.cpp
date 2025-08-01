@@ -22,7 +22,6 @@ void Level::reset(int levelNumber) {
     bricks.clear();
     int bonusIndex = 0;
 // Remove all existing bricks
-
     for (int row = 0; row < BRICK_ROWS; ++row) {
         for (int col = 0; col < BRICK_COLS; ++col) {
             float x = col * BRICK_WIDTH;
@@ -41,30 +40,30 @@ void Level::reset(int levelNumber) {
             }
 
             else if (levelNumber == 3) {
-                BrickColor c = static_cast<BrickColor>(row % 8);
+                // Alternating pattern, with 5 'l' bonuses on last row
+                BrickColor c = static_cast<BrickColor>((row * 3 + col) % 8);
                 Brick brick(x, y, c);
-
-                // Bonus laser sur 3 briques du bas
-                if (row == BRICK_ROWS - 1 && (col == BRICK_COLS / 2 || col == 3 || col == 10)) {
-                    brick.setBonus('l');
+                if (row == BRICK_ROWS - 1 && col >= 4 && col <= 8) {
+                    brick.setBonus('l'); // 5 bonuses
                 }
-
                 bricks.push_back(brick);
             }
 
 
+
             else if (levelNumber == 4) {
-                // Inner block with colored bricks and a bonus in the center
-                if (row >= 2 && row <= 5 && col >= 3 && col <= 10) {
-                    BrickColor c = static_cast<BrickColor>((col + row) % 8);
+                // Zigzag inner block with bonuses
+                if ((row + col) % 2 == 0 && row >= 2 && row <= 5 && col >= 3 && col <= 10) {
+                    BrickColor c = static_cast<BrickColor>((col * 2 - row) % 8);
                     Brick brick(x, y, c);
 
-                    if (row == 5 && col == 6) {       // Bottom center of the block
-                        brick.setBonus('a');          // Set bonus
+                    if (row == 5 && col >= 4 && col <= 8) {
+                        brick.setBonus('a');  // 5 'a' bonuses
                     }
                     bricks.push_back(brick);
                 }
             }
+
 
             else if (levelNumber == 5) {
                 // Checkerboard pattern with silver and gold bricks
@@ -79,15 +78,13 @@ void Level::reset(int levelNumber) {
             }
 
             else if (levelNumber == 6) {
-                // Colored bricks, with one bonus brick at the center bottom
-                BrickColor color = static_cast<BrickColor>((row + col) % 8);
+                // Diagonal pattern with 5 'c' bonuses on last row
+                BrickColor color = static_cast<BrickColor>((row * 2 + col) % 8);
                 Brick brick(x, y, color);
                 brick.setHitCount(1);
 
-                if (row == BRICK_ROWS - 1 && col == BRICK_COLS / 2) {
-                    brick = Brick(x, y, BrickColor::GREEN);
-                    brick.setHitCount(1);
-                    brick.setBonus('c');               // Bonus
+                if (row == BRICK_ROWS - 1 && col >= 3 && col <= 7) {
+                    brick.setBonus('c');  // 5 bonuses
                 }
 
                 bricks.push_back(brick);
@@ -109,68 +106,112 @@ void Level::reset(int levelNumber) {
             }
 
             else if (levelNumber == 8) {
-                // Bonus bricks in bottom center with bonus 'i'
-                BrickColor color = static_cast<BrickColor>((row + col) % 8);
-                Brick brick(x, y, color);
-                brick.setHitCount(1);
+                // Expanded diamond with lots of 'i' bonuses (interruption) on cyan bricks
+                int centerCol = BRICK_COLS / 2;
+                int diamondHeight = 4;
 
-                if (row == BRICK_ROWS - 1 && col >= 4 && col <= 8) {
-                    brick = Brick(x, y, BrickColor::CYAN);
+                if (abs(col - centerCol) <= diamondHeight - abs(row - 3)) {
+                    BrickColor color = static_cast<BrickColor>((row + col * 2) % 8);
+                    Brick brick(x, y, color);
                     brick.setHitCount(1);
-                    brick.setBonus('i');               // Bonus
-                }
 
-                bricks.push_back(brick);
+                    // Flood bottom half with cyan + 'i' bonuses
+                    if (row >= BRICK_ROWS - 3 && col % 2 == 0) {
+                        brick = Brick(x, y, BrickColor::CYAN);
+                        brick.setHitCount(1);
+                        brick.setBonus('i');
+                    }
+
+                    // Add even more in the exact last row
+                    if (row == BRICK_ROWS - 1) {
+                        brick = Brick(x, y, BrickColor::CYAN);
+                        brick.setHitCount(1);
+                        brick.setBonus('i');
+                    }
+
+                    bricks.push_back(brick);
+                }
             }
+
+
+
+
+
 
             else if (levelNumber == 9) {
-                // Bonus bricks in bottom center with bonus 'j'
-                BrickColor color = static_cast<BrickColor>((row + col) % 8);
-                Brick brick(x, y, color);
-                brick.setHitCount(1);
+                // Spiral pattern with many 'j' bonuses on white bricks in the last two rows
+                int layer = std::min(
+                        std::min(row, BRICK_ROWS - 1 - row),
+                        std::min(col, BRICK_COLS - 1 - col)
+                );
 
-                if (row == BRICK_ROWS - 1 && col >= 4 && col <= 8) {
-                    brick = Brick(x, y, BrickColor::WHITE);
+                if (layer % 2 == 0 && (row + col) % 2 == 0) {
+                    BrickColor color = static_cast<BrickColor>((row * 3 + col * 2) % 8);
+                    Brick brick(x, y, color);
                     brick.setHitCount(1);
-                    brick.setBonus('j');               // Bonus
+
+                    // Place many 'j' (extra life) bonuses on white bricks in bottom rows
+                    if ((row == BRICK_ROWS - 1 || row == BRICK_ROWS - 2) && col % 2 == 1) {
+                        brick = Brick(x, y, BrickColor::WHITE);
+                        brick.setHitCount(1);
+                        brick.setBonus('j');
+                    }
+
+                    bricks.push_back(brick);
                 }
-                bricks.push_back(brick);
             }
+
+
+
             else if (levelNumber == 10) {
-                // Niveau 10 : toutes les couleurs + chaque bonus 5 fois (30 bonus)
                 static const char bonusesList[] = {
-                        'l','l','l','l','l',  // Laser
-                        'a','a','a','a','a',  // Agrandissement
-                        'c','c','c','c','c',  // Collant
-                        'r','r','r','r','r',  // Ralentissement
-                        'i','i','i','i','i',  // Interruption
-                        'j','j','j','j','j'   // Vie supplémentaire
+                        'l','l','l','l','l',
+                        'a','a','a','a','a',
+                        'c','c','c','c','c',
+                        'r','r','r','r','r',
+                        'i','i','i','i','i',
+                        'j','j','j','j','j'
                 };
                 static const int bonusCount = sizeof(bonusesList) / sizeof(bonusesList[0]);
 
-                BrickColor color = static_cast<BrickColor>(((row + col) % 8) + 2);  // ORANGE à YELLOW
-                Brick brick(x, y, color);
-                brick.setHitCount(1);
+                BrickColor color = static_cast<BrickColor>(((row + col) % 8) + 2);  // par défaut
 
-                // Répartir les 30 bonus : un toutes les 4 briques environ
-                if ((row * BRICK_COLS + col) % 4 == 0 && bonusIndex < bonusCount) {
+                // Bonus forcé dans une brique bien colorée
+                int index = row * BRICK_COLS + col;
+                if (index % 4 == 0 && bonusIndex < bonusCount) {
+                    char b = bonusesList[bonusIndex];
+
+                    // Choisir la bonne couleur pour le bonus
+                    if (b == 'a') color = BrickColor::BLUE;
+                    else if (b == 'c') color = BrickColor::GREEN;
+                    else if (b == 'r') color = BrickColor::ORANGE;
+                    else if (b == 'i') color = BrickColor::CYAN;
+                    else if (b == 'j') color = BrickColor::WHITE;
+
+                    Brick brick(x, y, color);
+                    brick.setHitCount(1);
                     brick.setBonus(bonusesList[bonusIndex]);
                     bonusIndex++;
+                    bricks.push_back(brick);
+                } else {
+                    // Brick standard (non bonus)
+                    Brick brick(x, y, color);
+                    brick.setHitCount(1);
+                    bricks.push_back(brick);
                 }
 
-                // SILVER (2 coups)
-                if (row == 1 && col == 1) {
-                    brick = Brick(x, y, BrickColor::SILVER);
-                    brick.setHitCount(2);
+                // Ajout spécial SILVER et GOLD si besoin (ex. à col 2 et col 11 ligne 2)
+                if (row == 2 && col == 2) {
+                    Brick s(x, y, BrickColor::SILVER);
+                    s.setHitCount(2);
+                    bricks.back() = s;
                 }
-
-                    // GOLD (indestructible)
-                else if (row == 1 && col == 12) {
-                    brick = Brick(x, y, BrickColor::GOLD);
+                else if (row == 2 && col == 11) {
+                    Brick g(x, y, BrickColor::GOLD);
+                    bricks.back() = g;
                 }
-
-                bricks.push_back(brick);
             }
+
 
 
 
@@ -189,6 +230,24 @@ void Level::draw(ALLEGRO_FONT* bonusFont) const {
 std::vector<Brick>& Level::getBricks() {
     return bricks;
 }
+
+
+BrickColor charToColor(char c) {
+    switch (c) {
+        case 'w': return BrickColor::WHITE;
+        case 'o': return BrickColor::ORANGE;
+        case 'c': return BrickColor::CYAN;
+        case 'g': return BrickColor::GREEN;
+        case 'r': return BrickColor::RED;
+        case 'b': return BrickColor::BLUE;
+        case 'm': return BrickColor::MAGENTA;
+        case 'y': return BrickColor::YELLOW;
+        case 's': return BrickColor::SILVER;
+        case 'd': return BrickColor::GOLD;
+        default:  return BrickColor::DEFAULT;
+    }
+}
+
 
 // Check if all bricks have been destroyed (not alive)
 bool Level::isCleared() const {

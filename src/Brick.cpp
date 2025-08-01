@@ -36,10 +36,12 @@ void Brick::draw(ALLEGRO_FONT* bonusFont) const {
 
     // Draw bonus letter if present
     if (bonus != '\0' && bonusFont) {
-        al_draw_textf(bonusFont, al_map_rgb(255, 255, 255),
+        ALLEGRO_COLOR textColor = (color == BrickColor::WHITE) ? al_map_rgb(0, 0, 0) : al_map_rgb(255, 255, 255);
+        al_draw_textf(bonusFont, textColor,
                       x + BRICK_WIDTH / 2, y + BRICK_HEIGHT / 2 - 6,
                       ALLEGRO_ALIGN_CENTER, "%c", toupper(bonus));
     }
+
 
     // Draw a border: red if silver brick is weak, black otherwise
     if (color == BrickColor::SILVER && hitCount == 1)
@@ -63,7 +65,11 @@ float Brick::getHeight() const { return BRICK_HEIGHT; }
 // Getters/setters for color and bonus
 BrickColor Brick::getColor() const { return color; }
 char Brick::getBonus() const { return bonus; }
-void Brick::setBonus(char b) { bonus = b; }
+void Brick::setBonus(char b) {
+    bonus = b;
+    if (b == 'a') color = BrickColor::BLUE;     // capsule bleue pour agrandissement
+    else if (b == 'c') color = BrickColor::GREEN; // capsule verte pour collant
+}
 
 // Handle hit logic: decrease hit count and destroy if needed
 void Brick::hit() {
