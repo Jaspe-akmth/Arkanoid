@@ -35,7 +35,7 @@ bool Game::init() {
         return false;
     }
 
-    timer = al_create_timer(1.0 / 120);  // 120 FPS
+    timer = al_create_timer(1.0 / 100);  // 120 FPS
     eventQueue = al_create_event_queue();
 
     // Register input, timer, and display event sources
@@ -299,11 +299,31 @@ void Game::update() {
             Ball b;
             b.reset();
             balls.push_back(b);
+            updateBallSpeed();
         }
     }
 
+
     if (level.isCleared()) {
         if (levelNumber < MAX_LEVEL) {
+            // 🎉 Afficher message de victoire intermédiaire
+            al_clear_to_color(al_map_rgb(0, 0, 0));
+            if (font) {
+                al_draw_textf(font, al_map_rgb(0, 255, 0), SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2,
+                              ALLEGRO_ALIGN_CENTER, "LEVEL CLEARED!");
+                al_draw_text(font, al_map_rgb(255, 255, 255), SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 + 40,
+                             ALLEGRO_ALIGN_CENTER, "Press any key to continue...");
+            }
+            al_flip_display();
+
+            // Attendre appui sur une touche
+            ALLEGRO_EVENT ev;
+            while (true) {
+                al_wait_for_event(eventQueue, &ev);
+                if (ev.type == ALLEGRO_EVENT_KEY_DOWN || ev.type == ALLEGRO_EVENT_DISPLAY_CLOSE)
+                    break;
+            }
+
             levelNumber++;
             level.reset(levelNumber);
             balls.clear();
@@ -319,9 +339,10 @@ void Game::update() {
             updateBallSpeed();
             bonuses.clear();
         } else {
-            gameOver(true);  // Vraie victoire finale
+            gameOver(true);  // Fin du jeu
         }
     }
+
 
 }
 
@@ -343,12 +364,11 @@ void Game::render() {
     level.draw(bonusFont);
 
     if (font) {
-        al_draw_textf(font, al_map_rgb(255, 255, 0), SCREEN_WIDTH / 2, 40, ALLEGRO_ALIGN_CENTER, "Best: %d", bestScore);
+        al_draw_textf(font, al_map_rgb(255, 0, 0), SCREEN_WIDTH / 2, 10, ALLEGRO_ALIGN_CENTER,
+                      "Niveau: %d   |   Best Score: %d", levelNumber, bestScore);
 
-        al_draw_textf(font, al_map_rgb(255, 255, 255), 10, 10, 0, "Score: %d", score);
         al_draw_textf(font, al_map_rgb(255, 255, 255), SCREEN_WIDTH - 120, 10, 0, "Vies: %d", lives);
-        al_draw_textf(font, al_map_rgb(255, 255, 255), SCREEN_WIDTH / 2, 10, ALLEGRO_ALIGN_CENTER, "Niveau: %d",
-                      levelNumber);
+
     }
     al_flip_display();
 }
@@ -448,7 +468,7 @@ int Game::pointsForColor(BrickColor color) {
 // Display victory or game over screen
 void Game::gameOver(bool won) {
     al_clear_to_color(al_map_rgb(0, 0, 0));
-    const char* msg = won ? "VICTORY!" : "GAME OVER";
+    const char* msg = won ? "VICTORY!" : "GAME OVER ";
     if (font) {
         al_draw_textf(font, al_map_rgb(255, 255, 255), SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2, ALLEGRO_ALIGN_CENTER, "%s\nScore: %d", msg, score);
         al_draw_text(font, al_map_rgb(255, 255, 255), SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 + 40, ALLEGRO_ALIGN_CENTER, "Press any key...");
