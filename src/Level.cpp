@@ -19,7 +19,9 @@ BrickColor randomColor() {
 
 // Reset the level with different patterns based on the level number
 void Level::reset(int levelNumber) {
-    bricks.clear();                                  // Remove all existing bricks
+    bricks.clear();
+    int bonusIndex = 0;
+// Remove all existing bricks
 
     for (int row = 0; row < BRICK_ROWS; ++row) {
         for (int col = 0; col < BRICK_COLS; ++col) {
@@ -39,14 +41,17 @@ void Level::reset(int levelNumber) {
             }
 
             else if (levelNumber == 3) {
-                // Row-based coloring, with a bonus brick at the center bottom
                 BrickColor c = static_cast<BrickColor>(row % 8);
                 Brick brick(x, y, c);
-                if (row == BRICK_ROWS - 1 && col == BRICK_COLS / 2) {
-                    brick.setBonus('l');             // Set bonus
+
+                // Bonus laser sur 3 briques du bas
+                if (row == BRICK_ROWS - 1 && (col == BRICK_COLS / 2 || col == 3 || col == 10)) {
+                    brick.setBonus('l');
                 }
+
                 bricks.push_back(brick);
             }
+
 
             else if (levelNumber == 4) {
                 // Inner block with colored bricks and a bonus in the center
@@ -131,6 +136,45 @@ void Level::reset(int levelNumber) {
                 }
                 bricks.push_back(brick);
             }
+            else if (levelNumber == 10) {
+                // Niveau 10 : toutes les couleurs + chaque bonus 5 fois (30 bonus)
+                static const char bonusesList[] = {
+                        'l','l','l','l','l',  // Laser
+                        'a','a','a','a','a',  // Agrandissement
+                        'c','c','c','c','c',  // Collant
+                        'r','r','r','r','r',  // Ralentissement
+                        'i','i','i','i','i',  // Interruption
+                        'j','j','j','j','j'   // Vie supplémentaire
+                };
+                static const int bonusCount = sizeof(bonusesList) / sizeof(bonusesList[0]);
+
+                BrickColor color = static_cast<BrickColor>(((row + col) % 8) + 2);  // ORANGE à YELLOW
+                Brick brick(x, y, color);
+                brick.setHitCount(1);
+
+                // Répartir les 30 bonus : un toutes les 4 briques environ
+                if ((row * BRICK_COLS + col) % 4 == 0 && bonusIndex < bonusCount) {
+                    brick.setBonus(bonusesList[bonusIndex]);
+                    bonusIndex++;
+                }
+
+                // SILVER (2 coups)
+                if (row == 1 && col == 1) {
+                    brick = Brick(x, y, BrickColor::SILVER);
+                    brick.setHitCount(2);
+                }
+
+                    // GOLD (indestructible)
+                else if (row == 1 && col == 12) {
+                    brick = Brick(x, y, BrickColor::GOLD);
+                }
+
+                bricks.push_back(brick);
+            }
+
+
+
+
         }
     }
 }
@@ -148,7 +192,9 @@ std::vector<Brick>& Level::getBricks() {
 
 // Check if all bricks have been destroyed (not alive)
 bool Level::isCleared() const {
-    for (const auto& brick : bricks)
-        if (brick.isAlive()) return false;
+    for (const auto& brick : bricks) {
+        if (brick.isAlive() && !brick.isIndestructible())
+            return false;
+    }
     return true;
 }

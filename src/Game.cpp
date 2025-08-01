@@ -148,6 +148,10 @@ void Game::handleEvents() {
                             updateBallSpeed();
                             lastSpeedAdjustTime = now;
                         }
+                        Laser left(paddle.getX() + 5, paddle.getY());
+                        Laser right(paddle.getX() + paddle.getWidth() - 5, paddle.getY());
+                        lasers.push_back(left);
+                        lasers.push_back(right);
                     }
                     else if (stickyActive && ballStuck) {
                         releaseBall(); // Release sticky ball
@@ -188,8 +192,7 @@ void Game::update() {
         if (!laser.active) continue;
         for (Brick& brick : level.getBricks()) {
             if (!brick.isAlive()) continue;
-            if (brick.getColor() == BrickColor::WHITE) continue; // Indestructible
-
+            if (brick.getColor() == BrickColor::GOLD) continue;
             float rx = brick.getX();
             float ry = brick.getY();
             float rw = brick.getWidth();
@@ -264,10 +267,10 @@ void Game::update() {
             } else if (b.type == 'r' && levelNumber == 7 && !interruptionActive) {
                 currentBallSpeed = std::max(0.5f, currentBallSpeed - 0.5f);
                 updateBallSpeed();
-            } else if (b.type == 'i') {
+            } else if (b.type == 'i'  && !interruptionActive) {
                 spawnBalls(paddle.getX() + paddle.getWidth() / 2, paddle.getY() - BALL_SIZE);
             }
-            else if (b.type == 'j') {
+            else if (b.type == 'j'  && !interruptionActive) {
                 lives++;
             }
 
